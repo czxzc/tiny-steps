@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>宝宝档案</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#f1e6e6",
+                    "surface-tint": "#894c5c",
+                    "primary-container": "#f4a7b9",
+                    "surface-container": "#f6ebec",
+                    "tertiary-fixed": "#eddfe2",
+                    "surface-bright": "#fff8f8",
+                    "on-surface-variant": "#524346",
+                    "tertiary-fixed-dim": "#d1c3c6",
+                    "outline-variant": "#d6c1c5",
+                    "tertiary": "#665c5e",
+                    "on-primary-fixed-variant": "#6e3545",
+                    "on-secondary-fixed-variant": "#474742",
+                    "primary-fixed-dim": "#ffb1c3",
+                    "surface-container-lowest": "#ffffff",
+                    "outline": "#847376",
+                    "on-secondary-fixed": "#1b1c17",
+                    "inverse-surface": "#352f30",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#380a1a",
+                    "secondary-fixed-dim": "#c8c7bf",
+                    "primary-fixed": "#ffd9e0",
+                    "on-primary-container": "#733949",
+                    "surface-container-highest": "#ebe0e1",
+                    "on-secondary": "#ffffff",
+                    "surface-variant": "#ebe0e1",
+                    "on-surface": "#1f1a1b",
+                    "on-tertiary-fixed": "#211a1c",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#ffb1c3",
+                    "on-error": "#ffffff",
+                    "tertiary-container": "#c6b9bc",
+                    "surface-dim": "#e2d7d8",
+                    "on-primary": "#ffffff",
+                    "background": "#fff8f8",
+                    "surface-container-low": "#fcf1f2",
+                    "on-tertiary": "#ffffff",
+                    "secondary-container": "#e4e3db",
+                    "on-tertiary-container": "#53494c",
+                    "inverse-on-surface": "#f9eeef",
+                    "on-tertiary-fixed-variant": "#4e4447",
+                    "secondary": "#5f5f59",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed": "#e4e3db",
+                    "on-background": "#1f1a1b",
+                    "primary": "#894c5c",
+                    "on-secondary-container": "#65655f",
+                    "surface": "#fff8f8"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Plus Jakarta Sans"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .asymmetric-bubble {
+            border-radius: 3rem 3rem 3rem 0.5rem;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#fff8f8] dark:bg-[#1f1a1b] bg-opacity-80 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(137,76,92,0.08)] flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant/15">
+<img class="w-full h-full object-cover" data-alt="close-up portrait of a laughing baby with soft lighting and neutral warm tones background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwA8M3t8sJ7wIoULvCS3hVMvJ5GZ7fA_ZpG4V0TPpZkxOZqvIvdwcoUpeQsIkM45WBOfCI8B_kCqfkXXxyGSVgmtfNCz-HKYDc4_ciaG3TnQeRpucDjBJC4QSgPsHsvkqFeUmfLmyfng-2GqSLMkIE7ZugEkrSIAo505EPDwjZhKe5tSKdZBKUEK6fTaYRhhoasLm4zdnK1aKVEeLyXBTnytnPIv277gDJwUcLA3xuJ6QCao-hdjwxV1Hu_kpQcNlQoDD05sWboQM">
+</div>
+<span class="text-[#894c5c] dark:text-[#f4a7b9] font-semibold font-['Plus_Jakarta_Sans'] font-medium tracking-tight text-lg">宝宝的小脚印</span>
+</div>
+<button class="text-[#894c5c] hover:bg-[#f4a7b9]/10 transition-colors p-2 rounded-full active:opacity-80 transition-all scale-95">
+<span class="material-symbols-outlined">calendar_today</span>
+</button>
+</header>
+<main class="pt-24 px-6 max-w-2xl mx-auto">
+<!-- Hero Profile Section -->
+<section class="flex flex-col items-center mb-10">
+<div class="relative group">
+<div class="w-32 h-32 rounded-xl p-1 bg-gradient-to-tr from-primary-container to-primary-fixed shadow-xl rotate-3">
+<div class="w-full h-full rounded-xl overflow-hidden bg-surface-container-lowest -rotate-3 transition-transform group-hover:rotate-0 duration-500">
+<img class="w-full h-full object-cover" data-alt="adorable baby lying on a white soft blanket, looking at the camera with a gentle smile, warm cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9NdCTk3MNNZrylT4BwWW1yewe2Zwrfk2syp59DrU0b2hYrlucUAtKXNZp3hbIaqNdX745ghnsNH0fNAUwoH1kB2c1SDECg7J-veKOsKmfescy8qbs0NxzPnrjdgfpSnQzBi6i_4kl5BRPBNw29yAjKGBoyrYC1DhAHhcypN9UBUa5RHBUXh1FCKGGrWmw2e0rlIdWNl0zdYAQz_g6whbchwU2gWaeDnZ0eI2GLq4dr250CznzQNRAtLQzRjSmKodKeyLNhk2G_2o">
+</div>
+</div>
+<button class="absolute -bottom-2 -right-2 bg-primary text-on-primary w-10 h-10 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+<span class="material-symbols-outlined" style="font-size: 20px;">photo_camera</span>
+</button>
+</div>
+<div class="mt-6 text-center">
+<h1 class="text-2xl font-bold tracking-tight text-primary">糯米团子</h1>
+<div class="mt-2 inline-flex items-center px-4 py-1.5 bg-primary-container/20 text-on-primary-container rounded-full text-sm font-medium">
+<span class="material-symbols-outlined text-sm mr-2" data-weight="fill" style="font-variation-settings: 'FILL' 1;">cake</span>
+                    今天 1 岁 2 个月 15 天
+                </div>
+</div>
+</section>
+<!-- Profile Form -->
+<section class="space-y-6">
+<div class="bg-surface-container-low rounded-lg p-6 space-y-5">
+<!-- Field: Name -->
+<div class="space-y-2">
+<label class="text-sm font-medium text-on-surface-variant ml-2">宝宝昵称</label>
+<div class="relative">
+<input class="w-full h-14 bg-surface-container-lowest border-none rounded-full px-6 text-on-surface focus:ring-2 focus:ring-primary-fixed transition-all outline-none" placeholder="请输入宝宝名字" type="text" value="糯米团子">
+<span class="material-symbols-outlined absolute right-5 top-4 text-outline-variant">edit</span>
+</div>
+</div>
+<!-- Field: Gender -->
+<div class="space-y-2">
+<label class="text-sm font-medium text-on-surface-variant ml-2">宝宝性别</label>
+<div class="grid grid-cols-2 gap-4">
+<button class="flex items-center justify-center gap-2 h-14 rounded-full bg-primary-container text-on-primary-container font-medium border-2 border-primary-container">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">child_care</span>
+                            小王子
+                        </button>
+<button class="flex items-center justify-center gap-2 h-14 rounded-full bg-surface-container-lowest text-on-surface-variant font-medium border-2 border-transparent">
+<span class="material-symbols-outlined">child_care</span>
+                            小公主
+                        </button>
+</div>
+</div>
+<!-- Field: Birthday -->
+<div class="space-y-2">
+<label class="text-sm font-medium text-on-surface-variant ml-2">出生日期</label>
+<div class="relative">
+<input class="w-full h-14 bg-surface-container-lowest border-none rounded-full px-6 text-on-surface outline-none cursor-pointer" readonly="" type="text" value="2022年10月24日">
+<span class="material-symbols-outlined absolute right-5 top-4 text-outline-variant">calendar_month</span>
+</div>
+</div>
+</div>
+<!-- Bento Stats / Memory Bubble -->
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-secondary-container/30 p-5 rounded-lg flex flex-col justify-between">
+<span class="text-xs font-bold text-on-secondary-container tracking-wider uppercase">出生体重</span>
+<div class="mt-4">
+<span class="text-2xl font-bold text-on-surface">3.45</span>
+<span class="text-sm text-on-surface-variant ml-1">kg</span>
+</div>
+</div>
+<div class="bg-primary-container/10 p-5 asymmetric-bubble flex flex-col justify-between">
+<span class="text-xs font-bold text-primary tracking-wider uppercase">出生身长</span>
+<div class="mt-4">
+<span class="text-2xl font-bold text-on-surface">50</span>
+<span class="text-sm text-on-surface-variant ml-1">cm</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="pt-8 space-y-4">
+<button class="w-full h-14 bg-primary text-on-primary rounded-full font-semibold shadow-lg active:scale-[0.98] transition-transform">
+                    保存更新
+                </button>
+<button class="w-full h-14 flex items-center justify-center gap-2 text-error font-medium rounded-full hover:bg-error/5 transition-colors">
+<span class="material-symbols-outlined">delete_forever</span>
+                    移除宝宝档案
+                </button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pt-3 pb-6 bg-[#fff8f8]/90 dark:bg-[#1f1a1b]/90 backdrop-blur-2xl rounded-t-[2rem] border-t border-[#d6c1c5]/15 shadow-[0_-8px_24px_-4px_rgba(137,76,92,0.06)]">
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity scale-110 active:scale-90 transition-transform duration-300 ease-out" href="01-timeline.html">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">时光轴</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity scale-110 active:scale-90 transition-transform duration-300 ease-out" href="03-record-moments.html">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">发布</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity scale-110 active:scale-90 transition-transform duration-300 ease-out" href="02-growth-data.html">
+<span class="material-symbols-outlined">equalizer</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">数据</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#f4a7b9] text-[#733949] rounded-full px-5 py-2 hover:opacity-80 transition-opacity scale-110 active:scale-90 transition-transform duration-300 ease-out" href="04-baby-profile.html">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">我的</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#f1e6e6",
+                    "surface-tint": "#894c5c",
+                    "primary-container": "#f4a7b9",
+                    "surface-container": "#f6ebec",
+                    "tertiary-fixed": "#eddfe2",
+                    "surface-bright": "#fff8f8",
+                    "on-surface-variant": "#524346",
+                    "tertiary-fixed-dim": "#d1c3c6",
+                    "outline-variant": "#d6c1c5",
+                    "tertiary": "#665c5e",
+                    "on-primary-fixed-variant": "#6e3545",
+                    "on-secondary-fixed-variant": "#474742",
+                    "primary-fixed-dim": "#ffb1c3",
+                    "surface-container-lowest": "#ffffff",
+                    "outline": "#847376",
+                    "on-secondary-fixed": "#1b1c17",
+                    "inverse-surface": "#352f30",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#380a1a",
+                    "secondary-fixed-dim": "#c8c7bf",
+                    "primary-fixed": "#ffd9e0",
+                    "on-primary-container": "#733949",
+                    "surface-container-highest": "#ebe0e1",
+                    "on-secondary": "#ffffff",
+                    "surface-variant": "#ebe0e1",
+                    "on-surface": "#1f1a1b",
+                    "on-tertiary-fixed": "#211a1c",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#ffb1c3",
+                    "on-error": "#ffffff",
+                    "tertiary-container": "#c6b9bc",
+                    "surface-dim": "#e2d7d8",
+                    "on-primary": "#ffffff",
+                    "background": "#fff8f8",
+                    "surface-container-low": "#fcf1f2",
+                    "on-tertiary": "#ffffff",
+                    "secondary-container": "#e4e3db",
+                    "on-tertiary-container": "#53494c",
+                    "inverse-on-surface": "#f9eeef",
+                    "on-tertiary-fixed-variant": "#4e4447",
+                    "secondary": "#5f5f59",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed": "#e4e3db",
+                    "on-background": "#1f1a1b",
+                    "primary": "#894c5c",
+                    "on-secondary-container": "#65655f",
+                    "surface": "#fff8f8"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Plus Jakarta Sans"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fff8f8; color: #1f1a1b; -webkit-font-smoothing: antialiased; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .organic-gradient { background: linear-gradient(135deg, rgba(244, 167, 185, 0.15) 0%, rgba(137, 76, 92, 0.05) 100%); }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background pb-32">
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#fff8f8] dark:bg-[#1f1a1b] bg-opacity-80 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(137,76,92,0.08)] flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full overflow-hidden bg-primary-container">
+<img alt="Baby profile" class="w-full h-full object-cover" data-alt="Close-up portrait of a sleeping newborn baby wrapped in a soft pink organic cotton blanket, soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8QVZQlv0r6YBLD_6kxQN2Fgt6ABp5Q8fJc4xhyXH0F0VPltVuLD75YI0omwDpehZ7J0vfS5H87RKdfV8pkP4p6D46DVP8fwhE05zE6i5ZuPNRVu_uXrqV9gWMmu_-S_DUSi1T7C0YbLdsx198JcSPoDjUxjZjHEZbxXju3avrMtF13-UmX3ZlXsd8rsYw_TXzK4OQMulTOvVwISeVmv3-6UqIXuNvkUuNZltNsubUpVWg8DzULIRxdpsFriGvdVTD2dR7YqDSEu8">
+</div>
+<span class="text-[#894c5c] dark:text-[#f4a7b9] font-semibold font-['Plus_Jakarta_Sans'] font-medium tracking-tight text-lg">宝宝的小脚印</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 rounded-full hover:bg-[#f4a7b9]/10 transition-colors text-[#894c5c] scale-95 active:opacity-80 transition-all">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+</button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="mt-24 px-6 max-w-2xl mx-auto">
+<!-- Header Section -->
+<header class="mb-8">
+<h1 class="text-3xl font-bold tracking-tight text-on-surface mb-2">成长数据</h1>
+<p class="text-on-surface-variant">记录宝宝成长的每一个精彩瞬间</p>
+</header>
+<!-- Current Status Bento Grid -->
+<div class="grid grid-cols-2 gap-4 mb-8">
+<div class="col-span-1 bg-surface-container-low p-6 rounded-lg organic-gradient">
+<div class="flex items-center gap-2 mb-4 text-primary">
+<span class="material-symbols-outlined text-lg">monitor_weight</span>
+<span class="text-xs font-bold tracking-widest uppercase">当前体重</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="text-3xl font-bold text-on-surface">8.5</span>
+<span class="text-sm font-medium text-on-surface-variant">kg</span>
+</div>
+<div class="mt-2 text-xs text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-green-500">trending_up</span>
+                    较上月增长 0.4kg
+                </div>
+</div>
+<div class="col-span-1 bg-surface-container-low p-6 rounded-lg organic-gradient">
+<div class="flex items-center gap-2 mb-4 text-primary">
+<span class="material-symbols-outlined text-lg">straighten</span>
+<span class="text-xs font-bold tracking-widest uppercase">当前身高</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="text-3xl font-bold text-on-surface">72.4</span>
+<span class="text-sm font-medium text-on-surface-variant">cm</span>
+</div>
+<div class="mt-2 text-xs text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-green-500">trending_up</span>
+                    超过 85% 的同龄宝宝
+                </div>
+</div>
+<div class="col-span-2 bg-surface-container-lowest p-6 rounded-lg shadow-[0_12px_32px_-4px_rgba(137,76,92,0.08)] flex justify-between items-center">
+<div>
+<div class="text-xs font-bold tracking-widest uppercase text-primary mb-1">BMI 指数</div>
+<div class="text-2xl font-bold text-on-surface">16.2</div>
+</div>
+<div class="px-4 py-1.5 bg-green-100 text-green-800 rounded-full text-xs font-bold">发育正常</div>
+<div class="h-12 w-24 flex items-end gap-1">
+<div class="w-2 bg-primary-container h-1/2 rounded-t-sm"></div>
+<div class="w-2 bg-primary-container h-2/3 rounded-t-sm opacity-60"></div>
+<div class="w-2 bg-primary-container h-full rounded-t-sm"></div>
+<div class="w-2 bg-primary-container h-3/4 rounded-t-sm opacity-40"></div>
+<div class="w-2 bg-primary-container h-4/5 rounded-t-sm opacity-80"></div>
+</div>
+</div>
+</div>
+<!-- Growth Trends Chart Visual -->
+<section class="mb-10">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-xl font-bold text-on-surface">成长曲线</h2>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-primary text-white rounded-full text-xs font-medium">体重</button>
+<button class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full text-xs font-medium">身高</button>
+</div>
+</div>
+<div class="w-full h-64 bg-surface-container-low rounded-xl relative p-6 overflow-hidden">
+<!-- Mock Chart Elements -->
+<div class="absolute inset-0 flex items-end justify-between px-10 pb-8 opacity-20">
+<div class="w-px h-full bg-outline-variant"></div>
+<div class="w-px h-full bg-outline-variant"></div>
+<div class="w-px h-full bg-outline-variant"></div>
+<div class="w-px h-full bg-outline-variant"></div>
+<div class="w-px h-full bg-outline-variant"></div>
+</div>
+<!-- Curvy SVG Line for Chart -->
+<svg class="absolute bottom-0 left-0 w-full h-full p-6" fill="none" viewBox="0 0 400 200">
+<path d="M0,180 Q100,160 200,100 T400,20" fill="none" stroke="#894c5c" stroke-linecap="round" stroke-width="4"></path>
+<circle cx="200" cy="100" fill="#894c5c" r="6"></circle>
+<circle cx="200" cy="100" opacity="0.3" r="10" stroke="#894c5c" stroke-width="2"></circle>
+</svg>
+<div class="absolute bottom-4 left-0 w-full flex justify-between px-6 text-[10px] text-on-surface-variant font-medium">
+<span>3月</span><span>4月</span><span>5月</span><span>6月</span><span>7月</span>
+</div>
+</div>
+</section>
+<!-- Measurement History -->
+<section>
+<h2 class="text-xl font-bold text-on-surface mb-6">测量记录</h2>
+<div class="space-y-4">
+<!-- Item 1 -->
+<div class="bg-surface-container-lowest p-5 rounded-lg flex items-center justify-between shadow-[0_4px_12px_rgba(137,76,92,0.04)]">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-primary-container/20 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">today</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">2023年10月12日</p>
+<p class="text-xs text-on-surface-variant">5个月 12天</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-on-surface">8.5kg / 72.4cm</p>
+<p class="text-xs text-primary font-medium">由 妈妈 记录</p>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="bg-surface-container-lowest p-5 rounded-lg flex items-center justify-between shadow-[0_4px_12px_rgba(137,76,92,0.04)]">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-primary-container/20 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">today</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">2023年09月12日</p>
+<p class="text-xs text-on-surface-variant">4个月 12天</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-on-surface">8.1kg / 70.2cm</p>
+<p class="text-xs text-primary font-medium">由 爸爸 记录</p>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="bg-surface-container-lowest p-5 rounded-lg flex items-center justify-between shadow-[0_4px_12px_rgba(137,76,92,0.04)] opacity-70">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-primary-container/20 rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">today</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">2023年08月12日</p>
+<p class="text-xs text-on-surface-variant">3个月 12天</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-on-surface">7.6kg / 68.1cm</p>
+<p class="text-xs text-primary font-medium">由 妈妈 记录</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-6 py-4 bg-surface-container-high rounded-full text-on-surface-variant font-medium flex items-center justify-center gap-2 hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-lg">expand_more</span>
+                查看更多记录
+            </button>
+</section>
+</main>
+<!-- FAB - Suppressed because it's a stats page, but often stats pages benefit from a quick "Add Measurement" -->
+<!-- For consistency with shell logic: We keep the primary BottomNav as requested -->
+<!-- BottomNavBar -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pt-3 pb-6 bg-[#fff8f8]/90 dark:bg-[#1f1a1b]/90 backdrop-blur-2xl rounded-t-[2rem] border-t border-[#d6c1c5]/15 shadow-[0_-8px_24px_-4px_rgba(137,76,92,0.06)]">
+<!-- Tab: 时光轴 -->
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity scale-110 active:scale-90 transition-transform duration-300 ease-out" href="01-timeline.html">
+<span class="material-symbols-outlined" data-icon="auto_stories">auto_stories</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">时光轴</span>
+</a>
+<!-- Tab: 发布 -->
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity scale-110 active:scale-90 transition-transform duration-300 ease-out" href="03-record-moments.html">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">发布</span>
+</a>
+<!-- Tab: 数据 (ACTIVE) -->
+<a class="flex flex-col items-center justify-center bg-[#f4a7b9] text-[#733949] rounded-full px-5 py-2 scale-110 active:scale-90 transition-transform duration-300 ease-out" href="02-growth-data.html">
+<span class="material-symbols-outlined" data-icon="equalizer" style="font-variation-settings: 'FILL' 1;">equalizer</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">数据</span>
+</a>
+<!-- Tab: 我的 -->
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity scale-110 active:scale-90 transition-transform duration-300 ease-out" href="04-baby-profile.html">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium mt-1">我的</span>
+</a>
+</footer>
+</body></html>

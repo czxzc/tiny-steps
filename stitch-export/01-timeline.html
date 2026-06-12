@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>宝宝的小脚印 - 成长时光轴</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#f1e6e6",
+                    "surface-tint": "#894c5c",
+                    "primary-container": "#f4a7b9",
+                    "surface-container": "#f6ebec",
+                    "tertiary-fixed": "#eddfe2",
+                    "surface-bright": "#fff8f8",
+                    "on-surface-variant": "#524346",
+                    "tertiary-fixed-dim": "#d1c3c6",
+                    "outline-variant": "#d6c1c5",
+                    "tertiary": "#665c5e",
+                    "on-primary-fixed-variant": "#6e3545",
+                    "on-secondary-fixed-variant": "#474742",
+                    "primary-fixed-dim": "#ffb1c3",
+                    "surface-container-lowest": "#ffffff",
+                    "outline": "#847376",
+                    "on-secondary-fixed": "#1b1c17",
+                    "inverse-surface": "#352f30",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#380a1a",
+                    "secondary-fixed-dim": "#c8c7bf",
+                    "primary-fixed": "#ffd9e0",
+                    "on-primary-container": "#733949",
+                    "surface-container-highest": "#ebe0e1",
+                    "on-secondary": "#ffffff",
+                    "surface-variant": "#ebe0e1",
+                    "on-surface": "#1f1a1b",
+                    "on-tertiary-fixed": "#211a1c",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#ffb1c3",
+                    "on-error": "#ffffff",
+                    "tertiary-container": "#c6b9bc",
+                    "surface-dim": "#e2d7d8",
+                    "on-primary": "#ffffff",
+                    "background": "#fff8f8",
+                    "surface-container-low": "#fcf1f2",
+                    "on-tertiary": "#ffffff",
+                    "secondary-container": "#e4e3db",
+                    "on-tertiary-container": "#53494c",
+                    "inverse-on-surface": "#f9eeef",
+                    "on-tertiary-fixed-variant": "#4e4447",
+                    "secondary": "#5f5f59",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed": "#e4e3db",
+                    "on-background": "#1f1a1b",
+                    "primary": "#894c5c",
+                    "on-secondary-container": "#65655f",
+                    "surface": "#fff8f8"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Plus Jakarta Sans"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fff8f8;
+        }
+        .timeline-track {
+            background-image: radial-gradient(#d6c1c5 15%, transparent 15%);
+            background-position: 0 0;
+            background-size: 8px 8px;
+            width: 2px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface min-h-screen pb-24">
+<!-- Top Navigation Shell -->
+<nav class="fixed top-0 w-full z-50 bg-[#fff8f8] dark:bg-[#1f1a1b] bg-opacity-80 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(137,76,92,0.08)]">
+<div class="flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img class="w-full h-full object-cover" data-alt="close up profile photo of a happy smiling baby wearing a soft white knitted hat" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1iIR7aWpHsJPmbgqJ4WmuOMTydbodkE9XCXI-xJiVjrDepFGWNRbxefu291xML9b5HuFGywvyOG3qIsWHBk6VF_LTuhQm2z4ZLq9pQ9uTQtUEOZ6h5F4IOul3oLa4G1S_8CGCAYnEG2DaTcvNXXQ0DH-HkJwiI_K5Jo_AOGtGb3qsqsNDFjUdu_xUEIoK9iQkasaLvcUWLvnF0z63l9bYV9pqDQfXxyRm8HkUXjJ6MirUZX3YoU71SF4b6FJXdIBJD4bvESZce4s">
+</div>
+<span class="text-[#894c5c] dark:text-[#f4a7b9] font-semibold font-['Plus_Jakarta_Sans'] font-medium tracking-tight text-lg">宝宝的小脚印</span>
+</div>
+<button class="hover:bg-[#f4a7b9]/10 transition-colors p-2 rounded-full text-[#894c5c] scale-95 active:opacity-80 transition-all">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+</button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-24 px-6 max-w-2xl mx-auto">
+<!-- Hero Summary Section -->
+<header class="mb-12 text-center">
+<h1 class="text-3xl font-headline font-bold text-primary mb-2">成长时光轴</h1>
+<p class="text-on-surface-variant label-md">记录每一个闪闪发光的瞬间</p>
+</header>
+<!-- Vertical Timeline Layout -->
+<div class="relative">
+<!-- Continuous Dotted Line -->
+<div class="absolute left-4 top-0 bottom-0 timeline-track opacity-30"></div>
+<!-- Timeline Entries -->
+<div class="space-y-12">
+<!-- Entry 1: Milestone -->
+<article class="relative pl-12">
+<div class="absolute left-0 top-2 w-8 h-8 rounded-full bg-primary-container flex items-center justify-center z-10 shadow-sm">
+<span class="material-symbols-outlined text-on-primary-container text-sm" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<div class="mb-4">
+<span class="text-xs font-bold text-primary-container bg-on-primary-container/5 px-3 py-1 rounded-full uppercase tracking-wider">6个月15天</span>
+<h2 class="mt-2 text-xl font-headline font-semibold text-on-surface">第一次学会爬行！</h2>
+</div>
+<div class="rounded-lg overflow-hidden bg-surface-container-lowest shadow-[0_12px_32px_-4px_rgba(137,76,92,0.08)]">
+<img class="w-full aspect-[4/3] object-cover" data-alt="candid lifestyle photo of a baby crawling on a soft cream rug in a sunlit nursery room" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqnKjkwGdowYlmPzgRyQW8x1xVqK2lxz1cWZscMDgfTR3Hawix04_6flCrsbvmYalFCB6LpT0N_Xq3kwCJCxENIXZAVPAul6SxBcy3-Nn4zsU6EuZWD9SyEPfnizO8BOsrMs8l4FbiWBu6rViRp_5IF5khon1oF8fI_O8YZcBbMVJmTOw9SxA2H6XtXDISdVC-BRVy9Q6O3H3xlSZ0I-xcqBwrO1YKIGXMq7kllEytNJFqEM5RXAUBZvHFwBME4QCwUluUO7DrcXg">
+<div class="p-5">
+<p class="text-on-surface-variant leading-relaxed italic">
+                                “今天早上，宝贝竟然自己往前挪了好几步！虽然摇摇晃晃的，但眼神里充满了好奇。这一刻，全家人都沸腾了。”
+                            </p>
+<div class="mt-4 flex items-center gap-4 text-xs text-on-surface-variant/60">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> 10:30 AM</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">location_on</span> 客厅地垫上</span>
+</div>
+</div>
+</div>
+</article>
+<!-- Entry 2: Daily Memory (Bento Style) -->
+<article class="relative pl-12">
+<div class="absolute left-0 top-2 w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">camera_alt</span>
+</div>
+<div class="mb-4">
+<span class="text-xs font-bold text-on-surface-variant/70 bg-surface-container px-3 py-1 rounded-full tracking-wider">6个月12天</span>
+<h2 class="mt-2 text-xl font-headline font-semibold text-on-surface">午后的阳光与微笑</h2>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="rounded-lg overflow-hidden h-48">
+<img class="w-full h-full object-cover" data-alt="close up of baby feet in soft wool socks resting on a white blanket" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMPbVXFOT9wobC5HXh_wxlZ3Dw_86GpN8BjtX5ZiC7MBPAzfblrYJe2fEgZhlVV5UZpMZT9qmYoxYKl_BFfxHUJh0TtivYZ7sHEUp9cPVn521CgmF6niNZZBAe0v4MnhqIXYCSu3OcOT8MDDcyKt3cft4mb3HV440DyXW4fnTAuojjtImFzqSVEfkrYJqt2IoTJL2R4QEFFxrsrCfRH69_Bd-YXMHMqUeXHBFYQdulE7HwDA7f5c2dLdRZ2KE8LPuJcahr9Or4_V4">
+</div>
+<div class="rounded-lg overflow-hidden h-48">
+<img class="w-full h-full object-cover" data-alt="baby giggling while lying on back, soft cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv1sGZvQ4PEL607CSyRDFZrjme7ORgGN0X9hbDaAZByQ1f3Mo0jr6vS7PUNmnH9yPmaP6TTehiRU7Akqncrdetj0K6ugmFk7zr1sKxY4Z5_Mglj9s9OhEhZLU8C50HWU5M5nzR7cRVA0UsJp5T2XK3qnTNtX6x0zkBx-MY7z85Mc2XwHfuZXKuEMxiM9JkAO-rcY1eR3CBqsA02rbfO_YEeG41CAgijii3ZOR7Tyvbrm9c7gkvKFq5naMuR3UFdCThYTrEf-sbgOM">
+</div>
+<div class="col-span-2 p-5 bg-surface-container-low rounded-lg">
+<p class="text-on-surface-variant text-sm">今天的辅食吃得很香，南瓜泥弄得满脸都是，像个小花猫一样。</p>
+</div>
+</div>
+</article>
+<!-- Entry 3: Video Memory -->
+<article class="relative pl-12">
+<div class="absolute left-0 top-2 w-8 h-8 rounded-full bg-tertiary-container flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-on-tertiary-container text-sm">videocam</span>
+</div>
+<div class="mb-4">
+<span class="text-xs font-bold text-on-surface-variant/70 bg-surface-container px-3 py-1 rounded-full tracking-wider">6个月5天</span>
+<h2 class="mt-2 text-xl font-headline font-semibold text-on-surface">听见爸爸的声音</h2>
+</div>
+<div class="relative rounded-xl overflow-hidden shadow-sm group">
+<img class="w-full aspect-video object-cover" data-alt="blur background of baby nursery with a focus on a mobile phone recording a video" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-9jt0AoYnq48LIc5NHr2v76VPZWhcLvsjm_0d934j5K1K7EGTfNYumSMh8H-2p24HmPy-ZD6RtZelBWWSDYCjzZxLuFWEgh-ErkBT3fHaQ2qr6RcFsTRuBIC-hWZH5nzmhNG0uN0z2W0TNn8bH9iwpkGPbqtKImFcVxCpr80uc-HexG4rpZ7jid06tTrl9gWRvkasVja6LUOtmDpawsSB0DzaGXN03vnEWBlgdzhddNBxUbXyUJVg35zNlVJT3vF7iiClP4M95gU">
+<div class="absolute inset-0 bg-primary/20 flex items-center justify-center">
+<div class="w-16 h-16 rounded-full bg-surface-container-lowest/90 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+<div class="absolute bottom-4 left-4 right-4 flex justify-between items-center text-white text-xs">
+<span class="bg-black/20 backdrop-blur-md px-2 py-1 rounded">0:15</span>
+<span class="material-symbols-outlined">hd</span>
+</div>
+</div>
+</article>
+<!-- Memory Bubble (Quote) -->
+<article class="relative pl-12">
+<div class="absolute left-0 top-2 w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-on-primary-fixed-variant text-sm">format_quote</span>
+</div>
+<div class="mb-4">
+<span class="text-xs font-bold text-on-surface-variant/70 bg-surface-container px-3 py-1 rounded-full tracking-wider">5个月28天</span>
+</div>
+<div class="bg-primary-container/20 p-8 rounded-[3rem_3rem_3rem_0.5rem] relative">
+<p class="text-on-primary-container text-lg font-medium leading-relaxed">
+                            “咿呀咿呀... 宝贝今天发出了类似于‘妈’的音节，虽然可能是无意识的，但妈妈真的听得好感动。”
+                        </p>
+<div class="mt-4 flex justify-end">
+<span class="text-primary-container font-bold">— 妈妈的日记</span>
+</div>
+</div>
+</article>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pt-3 pb-6 bg-[#fff8f8]/90 dark:bg-[#1f1a1b]/90 backdrop-blur-2xl rounded-t-[2rem] border-t border-[#d6c1c5]/15 shadow-[0_-8px_24px_-4px_rgba(137,76,92,0.06)]">
+<a class="flex flex-col items-center justify-center bg-[#f4a7b9] text-[#733949] rounded-full px-5 py-2 scale-110 active:scale-90 transition-transform duration-300 ease-out" href="01-timeline.html">
+<span class="material-symbols-outlined" data-icon="auto_stories" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium">时光轴</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity active:scale-90 transition-transform duration-300" href="03-record-moments.html">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium">发布</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity active:scale-90 transition-transform duration-300" href="02-growth-data.html">
+<span class="material-symbols-outlined" data-icon="equalizer">equalizer</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium">数据</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#524346] dark:text-[#ebe0e1] px-5 py-2 hover:opacity-80 transition-opacity active:scale-90 transition-transform duration-300" href="04-baby-profile.html">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[11px] font-medium">我的</span>
+</a>
+</footer>
+<!-- FAB for adding new entry (only contextually relevant here) -->
+<button class="fixed bottom-28 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-[0_12px_32px_-4px_rgba(137,76,92,0.4)] flex items-center justify-center active:scale-95 transition-all">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+</body></html>
