@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@my-better-t-app/ui/components",
-    "utils": "@my-better-t-app/ui/lib/utils",
-    "hooks": "@my-better-t-app/ui/hooks",
-    "lib": "@my-better-t-app/ui/lib",
-    "ui": "@my-better-t-app/ui/components"
+    "components": "@tiny-steps/ui/components",
+    "utils": "@tiny-steps/ui/lib/utils",
+    "hooks": "@tiny-steps/ui/hooks",
+    "lib": "@tiny-steps/ui/lib",
+    "ui": "@tiny-steps/ui/components"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

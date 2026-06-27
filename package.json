@@ -1,5 +1,5 @@
 {
-  "name": "my-better-t-app",
+  "name": "tiny-steps",
   "private": true,
   "workspaces": [
     "apps/*",
@@ -12,23 +12,23 @@
     "check-types": "turbo check-types",
     "dev:web": "turbo -F web dev",
     "dev:server": "turbo -F server dev",
-    "db:push": "turbo -F @my-better-t-app/db db:push",
-    "db:studio": "turbo -F @my-better-t-app/db db:studio",
-    "db:generate": "turbo -F @my-better-t-app/db db:generate",
-    "db:migrate": "turbo -F @my-better-t-app/db db:migrate",
-    "deploy": "turbo -F @my-better-t-app/infra deploy",
-    "destroy": "turbo -F @my-better-t-app/infra destroy",
+    "db:push": "turbo -F @tiny-steps/db db:push",
+    "db:studio": "turbo -F @tiny-steps/db db:studio",
+    "db:generate": "turbo -F @tiny-steps/db db:generate",
+    "db:migrate": "turbo -F @tiny-steps/db db:migrate",
+    "deploy": "turbo -F @tiny-steps/infra deploy",
+    "destroy": "turbo -F @tiny-steps/infra destroy",
     "check": "biome check --write ."
   },
   "dependencies": {
-    "@my-better-t-app/env": "workspace:*",
+    "@tiny-steps/env": "workspace:*",
     "dotenv": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
     "@cloudflare/workers-types": "^4.20260621.1",
-    "@my-better-t-app/config": "workspace:*",
+    "@tiny-steps/config": "workspace:*",
     "@types/node": "^22.13.14",
     "turbo": "^2.9.16",
     "typescript": "catalog:"

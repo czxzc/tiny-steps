@@ -1,5 +1,5 @@
-import { db } from "@my-better-t-app/db";
-import { todo } from "@my-better-t-app/db/schema/todo";
+import { db } from "@tiny-steps/db";
+import { todo } from "@tiny-steps/db/schema/todo";
 import { eq } from "drizzle-orm";
 import z from "zod";
 

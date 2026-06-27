@@ -1,7 +1,7 @@
 import { trpcServer } from "@hono/trpc-server";
-import { createContext } from "@my-better-t-app/api/context";
-import { appRouter } from "@my-better-t-app/api/routers/index";
-import { env } from "@my-better-t-app/env/server";
+import { createContext } from "@tiny-steps/api/context";
+import { appRouter } from "@tiny-steps/api/routers/index";
+import { env } from "@tiny-steps/env/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
