@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "better-t-stack": {
+      "command": "pnpm",
+      "args": ["dlx", "create-better-t-stack@latest", "mcp"]
+    },
+    "cloudflare-docs": {
+      "type": "sse",
+      "url": "https://docs.mcp.cloudflare.com/sse"
+    }
+  }
+}
