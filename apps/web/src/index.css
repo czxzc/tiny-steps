@@ -1,1 +1,258 @@
 @import "@tiny-steps/ui/globals.css";
+
+/* ===== 宝宝记 设计系统 ===== */
+@theme inline {
+  /* --- 颜色 token --- */
+  --color-surface: #faf9f6;
+  --color-surface-dim: #dbdad7;
+  --color-surface-bright: #faf9f6;
+  --color-surface-variant: #e3e2e0;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f4f3f1;
+  --color-surface-container: #efeeeb;
+  --color-surface-container-high: #e9e8e5;
+  --color-surface-container-highest: #e3e2e0;
+  --color-on-surface: #1a1c1a;
+  --color-on-surface-variant: #424844;
+  --color-inverse-surface: #2f312f;
+  --color-inverse-on-surface: #f2f1ee;
+  --color-outline: #727974;
+  --color-outline-variant: #c2c8c3;
+  --color-surface-tint: #4a6458;
+
+  /* Primary — Soft Sage */
+  --color-primary: #4a6458;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #98b4a6;
+  --color-on-primary-container: #2d463c;
+  --color-inverse-primary: #b0cdbe;
+  --color-primary-fixed: #cce9da;
+  --color-primary-fixed-dim: #b0cdbe;
+  --color-on-primary-fixed: #062017;
+  --color-on-primary-fixed-variant: #334c41;
+
+  /* Secondary — Coral Pink */
+  --color-secondary: #8b4d43;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ffb0a2;
+  --color-on-secondary-container: #7a4036;
+  --color-secondary-fixed: #ffdad4;
+  --color-secondary-fixed-dim: #ffb4a7;
+  --color-on-secondary-fixed: #380d06;
+  --color-on-secondary-fixed-variant: #6e372d;
+
+  /* Tertiary — Warm Buttery Yellow */
+  --color-tertiary: #6b5d3d;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #beac86;
+  --color-on-tertiary-container: #4c4022;
+  --color-tertiary-fixed: #f4e0b8;
+  --color-tertiary-fixed-dim: #d7c59d;
+  --color-on-tertiary-fixed: #241a02;
+  --color-on-tertiary-fixed-variant: #524527;
+
+  /* Error */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Background */
+  --color-background: #faf9f6;
+  --color-on-background: #1a1c1a;
+
+  /* Semantic aliases */
+  --color-sage-deep: #6B8E7E;
+  --color-coral-warm: #E88D7D;
+  --color-butter-glow: #FFF1D6;
+  --color-text-main: #4A4A4A;
+  --color-text-soft: #8C8C8C;
+
+  /* --- 字体 token --- */
+  --font-headline-lg: "Plus Jakarta Sans", sans-serif;
+  --font-headline-md: "Plus Jakarta Sans", sans-serif;
+  --font-age-display: "Plus Jakarta Sans", sans-serif;
+  --font-age-display-mobile: "Plus Jakarta Sans", sans-serif;
+  --font-body-lg: "Be Vietnam Pro", sans-serif;
+  --font-body-md: "Be Vietnam Pro", sans-serif;
+  --font-label-caps: "Be Vietnam Pro", sans-serif;
+
+  /* --- 间距 token --- */
+  --spacing-container-padding: 20px;
+  --spacing-stack-gap: 16px;
+  --spacing-card-gap: 12px;
+  --spacing-section-margin: 32px;
+  --spacing-unit: 4px;
+
+  /* --- 圆角 token（与原 HTML Tailwind config 保持一致）--- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
+  --radius-3xl: 32px;
+  --radius-4xl: 40px;
+  --radius-full: 9999px;
+}
+
+/* 覆盖 globals.css 中 shadcn 对 body 字体的强制设置 */
+@layer base {
+  body {
+    font-family: "Be Vietnam Pro", sans-serif !important;
+    background-color: #faf9f6;
+    color: #1a1c1a;
+  }
+
+  html {
+    font-family: "Be Vietnam Pro", sans-serif;
+  }
+
+  /* 重置所有标题的 font-size 为继承，防止 shadcn 覆盖 */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+}
+
+@layer base {
+  /* Material Symbols 与原 HTML 保持一致，只设置 font-variation-settings */
+  /* 放在 @layer base 确保 utility 类（@layer utilities）能正常覆盖 */
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    display: inline-block;
+    vertical-align: middle;
+    user-select: none;
+    white-space: nowrap;
+  }
+}
+
+/* 全局基础样式 */
+.smooth-shadow {
+  box-shadow: 0 8px 24px rgba(152, 180, 166, 0.12);
+}
+
+.soft-shadow {
+  box-shadow: 0 8px 24px rgba(152, 180, 166, 0.12);
+}
+
+/* 滚动条隐藏 */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 按压效果 */
+.squishy-active:active {
+  transform: scale(0.96);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.active-scale:active {
+  transform: scale(0.98);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 时光轴连接线 */
+.timeline-line::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 24px;
+  bottom: -24px;
+  width: 2px;
+  background-image: linear-gradient(to bottom, #98b4a6 50%, transparent 50%);
+  background-size: 2px 8px;
+  z-index: 0;
+}
+
+.timeline-item:last-child .timeline-line::before {
+  display: none;
+}
+
+/* Unlayered overrides to allow Tailwind text size utilities to correctly change
+   Material Symbols font sizes, overriding Google Fonts' default 24px stylesheet. */
+.material-symbols-outlined.text-\[12px\] { font-size: 12px; }
+.material-symbols-outlined.text-\[14px\] { font-size: 14px; }
+.material-symbols-outlined.text-\[16px\] { font-size: 16px; }
+.material-symbols-outlined.text-\[18px\] { font-size: 18px; }
+.material-symbols-outlined.text-\[20px\] { font-size: 20px; }
+.material-symbols-outlined.text-\[24px\] { font-size: 24px; }
+.material-symbols-outlined.text-\[28px\] { font-size: 28px; }
+.material-symbols-outlined.text-\[32px\] { font-size: 32px; }
+.material-symbols-outlined.text-\[80px\] { font-size: 80px; }
+.material-symbols-outlined.text-\[120px\] { font-size: 120px; }
+.material-symbols-outlined.text-xs { font-size: 0.75rem; }
+.material-symbols-outlined.text-sm { font-size: 0.875rem; }
+.material-symbols-outlined.text-base { font-size: 1rem; }
+.material-symbols-outlined.text-lg { font-size: 1.125rem; }
+.material-symbols-outlined.text-xl { font-size: 1.25rem; }
+
+/* Custom typography utilities matching design system */
+@utility text-headline-md-mobile {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+@utility text-headline-md {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+@utility text-label-caps {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+@utility text-body-md {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+@utility text-headline-lg {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+@utility text-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+@utility text-age-display-mobile {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+}
+@utility text-age-display {
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+/* 疫苗页面时光轴连接线 (100% 还原 HTML 样式) */
+.timeline-line-vaccine::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 40px;
+  bottom: -20px;
+  width: 2px;
+  background-image: linear-gradient(to bottom, #98b4a6 50%, transparent 50%);
+  background-size: 2px 8px;
+  z-index: 0;
+}
+
+.timeline-item:last-child .timeline-line-vaccine::before {
+  display: none;
+}
