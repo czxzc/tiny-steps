@@ -23,7 +23,7 @@
 ### 模块 2: 指标 CRUD procedures
 
 `packages/api/src/routers/metric.ts`（`protectedProcedure`）：
-- `list({ babyId, range })`：`range` = `'0-6'|'6-12'|'12-24'|'all'`（按 ageMonths 过滤），按 `measureDate asc` 返回（曲线用），每条附派生月龄。
+- `list({ babyId, range })`：`range` = `'0-6'|'6-12'|'12-24'|'all'`。**月龄区间过滤须在查询时用当前 `baby.birthday` 与每条 `measureDate` 实时计算**（compute-on-read），不得依赖冗余的 `babyAgeMonths` 缓存列——生日被编辑后缓存值会陈旧/为 null，与「改生日后所有记录月龄随之更新」的要求冲突。实现方式：按 `measureDate` 落入 `[birthday + n 月, birthday + m 月)` 区间过滤（SQL 侧按日期边界，或取回后在应用层按实时月龄过滤）。按 `measureDate asc` 返回（曲线用），每条附实时派生月龄。
 - `create(input)`：校验 measureDate≥birthday、身高/体重范围合理（如 20-150cm、0.5-50kg）；`checkDuplicate` 返回同日是否已有记录（前端据此弹确认）。
 - `update({ id, ... })` / `delete({ id })`：归属校验。
 - `latest({ babyId })`：最近一条（供首页复用）。

@@ -15,6 +15,9 @@ apps/web/src/routeTree.gen.ts
 .env
 .env*.local
 
+# Claude local settings (machine-specific permissions)
+.claude/settings.local.json
+
 # IDEs and editors
 .vscode/*
 !.vscode/settings.json
@@ -52,3 +55,4 @@ coverage
 .cache
 tmp
 temp
+codex-review/
