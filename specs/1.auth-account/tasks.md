@@ -16,15 +16,15 @@
 
 ### 功能 1: 认证后端基座
 
-- [ ] T-001: 配置 better-auth 实例（drizzleAdapter + emailAndPassword + secret），新增 `BETTER_AUTH_SECRET/URL` 到 `packages/env/src/server.ts` ~30min
-- [ ] T-002: 用 better-auth CLI 生成 auth schema 到 `packages/db/src/schema/auth.ts` 并 re-export，执行 generate + migrate ~15min
-- [ ] T-003: 改造 tRPC context 注入 session/user，新增 `protectedProcedure` 鉴权中间件 ~30min
-- [ ] T-004: Hono 挂载 `auth.handler` 到 `/api/auth/*`，调整 CORS 为 credentials + 精确 origin ~15min
+- [x] T-001: 配置 better-auth 实例（drizzleAdapter + emailAndPassword + secret），新增 `BETTER_AUTH_SECRET/URL` 到 `packages/env/src/server.ts` ~30min
+- [x] T-002: 用 better-auth CLI 生成 auth schema 到 `packages/db/src/schema/auth.ts` 并 re-export，执行 generate + migrate ~15min
+- [x] T-003: 改造 tRPC context 注入 session/user，新增 `protectedProcedure` 鉴权中间件 ~30min
+- [x] T-004: Hono 挂载 `auth.handler` 到 `/api/auth/*`，调整 CORS 为 credentials + 精确 origin ~15min
 
 ### 功能 2: 前端认证与守卫
 
-- [ ] T-005: 前端 auth client + tRPC fetch 带 credentials + 登录页（email/密码）表单校验与提交 ~30min
-- [ ] T-006: 注册页表单 + 受保护布局路由守卫（未登录重定向 /login） ~30min
+- [x] T-005: 前端 auth client + tRPC fetch 带 credentials + 登录页（email/密码）表单校验与提交 ~30min
+- [x] T-006: 注册页表单 + 受保护布局路由守卫（未登录重定向 /login） ~30min
 
 ## 依赖关系
 
