@@ -1,126 +1,374 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { toast } from "sonner";
+import { z } from "zod";
+import { useCurrentBaby } from "../lib/current-baby";
+import { queryClient, trpc } from "../utils/trpc";
 import type { Route } from "./+types/baby.new";
 
-export function meta({ }: Route.MetaArgs) {
-  return [
-    { title: "创建宝宝档案 - 宝宝记" },
-    { name: "description", content: "为你的宝宝创建专属成长档案" },
-  ];
+export function meta(_: Route.MetaArgs) {
+	return [
+		{ title: "宝宝档案 - 宝宝记" },
+		{ name: "description", content: "为你的宝宝创建专属成长档案" },
+	];
 }
 
+type Gender = "male" | "female" | "other";
+
+const genderOptions: { value: Gender; label: string; icon: string }[] = [
+	{ value: "male", label: "小王子", icon: "child_care" },
+	{ value: "female", label: "小公主", icon: "face_3" },
+	{ value: "other", label: "宝宝", icon: "child_friendly" },
+];
+
+const formSchema = z.object({
+	name: z.string().trim().min(1, "请输入昵称").max(20, "昵称最多 20 个字符"),
+	gender: z.enum(["male", "female", "other"], { message: "请选择性别" }),
+	birthday: z.string().min(1, "请选择出生日期"),
+	birthTime: z.string().optional(),
+	birthHeight: z
+		.union([
+			z.literal(""),
+			z.coerce
+				.number()
+				.min(10, "身高需在 10-150cm")
+				.max(150, "身高需在 10-150cm"),
+		])
+		.optional(),
+	birthWeight: z
+		.union([
+			z.literal(""),
+			z.coerce
+				.number()
+				.min(0.5, "体重需在 0.5-20kg")
+				.max(20, "体重需在 0.5-20kg"),
+		])
+		.optional(),
+});
+
+type FieldErrors = Partial<Record<keyof z.infer<typeof formSchema>, string>>;
+
+// 本地日历日的 YYYY-MM-DD（不用 toISOString，避免 UTC+ 用户当天被 max 卡掉）
+const todayISO = () => {
+	const now = new Date();
+	const y = now.getFullYear();
+	const m = String(now.getMonth() + 1).padStart(2, "0");
+	const d = String(now.getDate()).padStart(2, "0");
+	return `${y}-${m}-${d}`;
+};
+
 export default function BabyNew() {
-  const [gender, setGender] = useState<"boy" | "girl" | null>(null);
+	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
+	const editId = searchParams.get("id");
+	const isEdit = !!editId;
+	const { setCurrentBaby } = useCurrentBaby();
 
-  return (
-    <div className="bg-background min-h-screen flex flex-col items-center">
-      {/* Background blobs */}
-      <div className="fixed top-20 -left-20 w-64 h-64 bg-butter-glow/30 rounded-full blur-[100px] -z-10 pointer-events-none" />
-      <div className="fixed bottom-40 -right-20 w-64 h-64 bg-primary-container/20 rounded-full blur-[100px] -z-10 pointer-events-none" />
+	const { data: existing } = useQuery({
+		...trpc.baby.get.queryOptions({ id: editId ?? "" }),
+		enabled: isEdit,
+	});
 
-      {/* Top App Bar */}
-      <header className="bg-surface sticky top-0 z-40 w-full h-14 flex items-center justify-between px-[20px]">
-        <button className="squishy-active p-2 rounded-full hover:bg-surface-container-low transition-colors" aria-label="返回">
-          <span className="material-symbols-outlined text-primary">arrow_back</span>
-        </button>
-        <h1 className="text-[18px] leading-6 font-semibold font-headline-md text-primary">创建宝宝档案</h1>
-        <div className="w-10" />
-      </header>
+	const [name, setName] = useState("");
+	const [gender, setGender] = useState<Gender | "">("");
+	const [birthday, setBirthday] = useState("");
+	const [birthTime, setBirthTime] = useState("");
+	const [birthHeight, setBirthHeight] = useState("");
+	const [birthWeight, setBirthWeight] = useState("");
+	const [errors, setErrors] = useState<FieldErrors>({});
 
-      <main className="w-full max-w-md px-[20px] pt-8 pb-16 flex flex-col items-center gap-[16px]">
-        {/* Welcome */}
-        <div className="mb-4 text-center">
-          <p className="text-[14px] leading-5 text-text-soft mb-2">记录成长的每一刻，从这里开始</p>
-        </div>
+	// 编辑模式：数据到达后回填。只按 editId 回填一次，避免 refetch（窗口聚焦/失效重取）
+	// 覆盖用户尚未提交的输入。
+	const hydratedIdRef = useRef<string | null>(null);
+	useEffect(() => {
+		if (!existing) return;
+		if (hydratedIdRef.current === existing.id) return;
+		hydratedIdRef.current = existing.id;
+		setName(existing.name);
+		setGender(existing.gender);
+		setBirthday(new Date(existing.birthday).toISOString().slice(0, 10));
+		setBirthTime(existing.birthTime ?? "");
+		setBirthHeight(
+			existing.birthHeight == null ? "" : String(existing.birthHeight),
+		);
+		setBirthWeight(
+			existing.birthWeight == null ? "" : String(existing.birthWeight),
+		);
+	}, [existing]);
 
-        {/* Avatar Upload */}
-        <div className="relative group">
-          <div className="w-32 h-32 rounded-full bg-surface-container-high flex items-center justify-center border-4 border-white soft-shadow cursor-pointer overflow-hidden transition-all hover:ring-2 hover:ring-primary-container">
-            <div className="flex flex-col items-center gap-1">
-              <span className="material-symbols-outlined text-sage-deep scale-125">photo_camera</span>
-              <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-sage-deep">添加照片</span>
-            </div>
-          </div>
-          <div className="absolute bottom-0 right-0 bg-primary w-10 h-10 rounded-full flex items-center justify-center border-4 border-background text-white shadow-sm">
-            <span className="material-symbols-outlined text-[18px]">add</span>
-          </div>
-        </div>
+	const invalidateBabies = () => {
+		queryClient.invalidateQueries({ queryKey: trpc.baby.list.queryKey() });
+		if (editId) {
+			queryClient.invalidateQueries({
+				queryKey: trpc.baby.get.queryKey({ id: editId }),
+			});
+		}
+	};
 
-        {/* Form */}
-        <section className="w-full mt-6 space-y-6">
-          {/* Nickname */}
-          <div className="space-y-2">
-            <label className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-primary px-1 block">宝宝昵称</label>
-            <div className="bg-surface-container-lowest rounded-xl p-4 soft-shadow focus-within:ring-1 focus-within:ring-primary transition-all">
-              <input
-                className="w-full bg-transparent border-none p-0 focus:outline-none focus:ring-0 text-[16px] leading-6 text-on-surface placeholder:text-text-soft"
-                placeholder="给宝宝起个好听的名字"
-                type="text"
-              />
-            </div>
-          </div>
+	const createMut = useMutation(
+		trpc.baby.create.mutationOptions({
+			onSuccess: (baby) => {
+				invalidateBabies();
+				setCurrentBaby(baby.id);
+				toast.success("宝宝档案已创建");
+				// 跳到 /profile（已渲染当前宝宝），而非仍是占位数据的首页（首页数据联动在 feature 8）
+				navigate("/profile", { replace: true });
+			},
+			onError: (e) => toast.error(e.message ?? "创建失败，请重试"),
+		}),
+	);
 
-          {/* Gender */}
-          <div className="space-y-2">
-            <label className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-primary px-1 block">性别</label>
-            <div className="flex gap-4">
-              <button
-                id="gender-boy"
-                className={`flex-1 flex items-center justify-center gap-2 py-4 bg-surface-container-lowest rounded-xl soft-shadow border-2 transition-all squishy-active ${gender === "boy" ? "border-primary bg-primary-fixed" : "border-transparent"}`}
-                onClick={() => setGender("boy")}
-              >
-                <span className="material-symbols-outlined text-primary">child_care</span>
-                <span className="text-[14px] leading-5 text-on-surface">小王子</span>
-              </button>
-              <button
-                id="gender-girl"
-                className={`flex-1 flex items-center justify-center gap-2 py-4 bg-surface-container-lowest rounded-xl soft-shadow border-2 transition-all squishy-active ${gender === "girl" ? "border-secondary-container bg-secondary-fixed" : "border-transparent"}`}
-                onClick={() => setGender("girl")}
-              >
-                <span className="material-symbols-outlined text-coral-warm">face_3</span>
-                <span className="text-[14px] leading-5 text-on-surface">小公主</span>
-              </button>
-            </div>
-          </div>
+	const updateMut = useMutation(
+		trpc.baby.update.mutationOptions({
+			onSuccess: () => {
+				invalidateBabies();
+				toast.success("已保存修改");
+				navigate(-1);
+			},
+			onError: (e) => toast.error(e.message ?? "保存失败，请重试"),
+		}),
+	);
 
-          {/* Birthday */}
-          <div className="space-y-2">
-            <label className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-primary px-1 block">出生日期</label>
-            <div className="bg-surface-container-lowest rounded-xl p-4 soft-shadow flex items-center justify-between group cursor-pointer hover:bg-surface-container-low transition-colors">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-sage-deep">calendar_today</span>
-                <input
-                  className="bg-transparent border-none p-0 focus:outline-none focus:ring-0 text-[16px] leading-6 text-on-surface cursor-pointer"
-                  type="date"
-                />
-              </div>
-              <span className="material-symbols-outlined text-text-soft">chevron_right</span>
-            </div>
-            <p className="text-[10px] text-text-soft px-1 flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px]">info</span>
-              用于计算宝宝月龄
-            </p>
-          </div>
-        </section>
+	const submitting = createMut.isPending || updateMut.isPending;
 
-        {/* Decorative dotted divider */}
-        <div className="w-full flex justify-center py-4">
-          <div className="w-1/2 h-px opacity-30" style={{
-            backgroundImage: "radial-gradient(circle, #98b4a6 1px, transparent 1px)",
-            backgroundSize: "8px 8px",
-          }} />
-        </div>
-      </main>
+	const handleSubmit = (e: React.FormEvent) => {
+		e.preventDefault();
+		if (submitting) return;
+		const parsed = formSchema.safeParse({
+			name,
+			gender,
+			birthday,
+			birthTime: birthTime || undefined,
+			birthHeight,
+			birthWeight,
+		});
+		if (!parsed.success) {
+			const flat = z.flattenError(parsed.error).fieldErrors;
+			setErrors({
+				name: flat.name?.[0],
+				gender: flat.gender?.[0],
+				birthday: flat.birthday?.[0],
+				birthHeight: flat.birthHeight?.[0],
+				birthWeight: flat.birthWeight?.[0],
+			});
+			return;
+		}
+		setErrors({});
+		const d = parsed.data;
+		const payload = {
+			name: d.name,
+			gender: d.gender,
+			birthday: d.birthday,
+			today: todayISO(),
+			birthTime: d.birthTime ?? null,
+			birthHeight:
+				d.birthHeight === "" || d.birthHeight === undefined
+					? null
+					: d.birthHeight,
+			birthWeight:
+				d.birthWeight === "" || d.birthWeight === undefined
+					? null
+					: d.birthWeight,
+		};
+		if (isEdit && editId) {
+			updateMut.mutate({ id: editId, ...payload });
+		} else {
+			createMut.mutate(payload);
+		}
+	};
 
-      {/* Bottom Action */}
-      <div className="fixed bottom-0 w-full max-w-md p-[20px] bg-background/80 backdrop-blur-md">
-        <Link
-          to="/"
-          className="w-full bg-primary hover:bg-sage-deep text-white py-4 rounded-full text-[20px] leading-7 font-semibold squishy-active transition-all soft-shadow flex items-center justify-center"
-        >
-          完成创建
-        </Link>
-      </div>
-    </div>
-  );
+	const maxDate = useMemo(todayISO, []);
+
+	return (
+		<div className="flex min-h-dvh flex-col items-center bg-background">
+			<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-surface px-5">
+				<button
+					type="button"
+					onClick={() => navigate(-1)}
+					className="rounded-full p-2 hover:bg-surface-container-low"
+					aria-label="返回"
+				>
+					<span className="material-symbols-outlined text-primary">
+						arrow_back
+					</span>
+				</button>
+				<h1 className="font-semibold text-[18px] text-primary">
+					{isEdit ? "编辑宝宝档案" : "创建宝宝档案"}
+				</h1>
+				<div className="w-10" />
+			</header>
+
+			<form
+				onSubmit={handleSubmit}
+				className="w-full max-w-md px-5 pt-6 pb-28"
+				noValidate
+			>
+				<p className="mb-6 text-center text-sm text-text-soft">
+					记录成长的每一刻，从这里开始
+				</p>
+
+				{/* 头像占位（media-upload/feature 3 就绪后接入上传） */}
+				<div className="mb-8 flex justify-center">
+					<div className="soft-shadow grid h-28 w-28 place-items-center rounded-full border-4 border-white bg-surface-container-high text-sage-deep">
+						<span className="material-symbols-outlined scale-125">
+							photo_camera
+						</span>
+					</div>
+				</div>
+
+				<div className="space-y-6">
+					{/* 昵称 */}
+					<div className="space-y-2">
+						<label
+							htmlFor="name"
+							className="block px-1 font-semibold text-primary text-xs tracking-wide"
+						>
+							宝宝昵称
+						</label>
+						<input
+							id="name"
+							type="text"
+							value={name}
+							onChange={(e) => setName(e.target.value)}
+							placeholder="给宝宝起个好听的名字"
+							className="soft-shadow w-full rounded-xl bg-surface-container-lowest p-4 text-on-surface placeholder:text-text-soft focus:outline-none focus:ring-1 focus:ring-primary"
+							aria-invalid={!!errors.name}
+						/>
+						{errors.name && (
+							<p className="px-1 text-destructive text-sm">{errors.name}</p>
+						)}
+					</div>
+
+					{/* 性别 */}
+					<div className="space-y-2">
+						<span className="block px-1 font-semibold text-primary text-xs tracking-wide">
+							性别
+						</span>
+						<div className="flex gap-3">
+							{genderOptions.map((opt) => (
+								<button
+									key={opt.value}
+									type="button"
+									onClick={() => setGender(opt.value)}
+									className={`soft-shadow flex flex-1 flex-col items-center gap-1 rounded-xl border-2 bg-surface-container-lowest py-3 ${gender === opt.value ? "border-primary bg-primary-fixed" : "border-transparent"}`}
+								>
+									<span className="material-symbols-outlined text-primary">
+										{opt.icon}
+									</span>
+									<span className="text-on-surface text-sm">{opt.label}</span>
+								</button>
+							))}
+						</div>
+						{errors.gender && (
+							<p className="px-1 text-destructive text-sm">{errors.gender}</p>
+						)}
+					</div>
+
+					{/* 出生日期 */}
+					<div className="space-y-2">
+						<label
+							htmlFor="birthday"
+							className="block px-1 font-semibold text-primary text-xs tracking-wide"
+						>
+							出生日期
+						</label>
+						<input
+							id="birthday"
+							type="date"
+							value={birthday}
+							max={maxDate}
+							onChange={(e) => setBirthday(e.target.value)}
+							className="soft-shadow w-full rounded-xl bg-surface-container-lowest p-4 text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+							aria-invalid={!!errors.birthday}
+						/>
+						{errors.birthday ? (
+							<p className="px-1 text-destructive text-sm">{errors.birthday}</p>
+						) : (
+							<p className="px-1 text-text-soft text-xs">用于计算宝宝月龄</p>
+						)}
+					</div>
+
+					{/* 出生时间（可选） */}
+					<div className="space-y-2">
+						<label
+							htmlFor="birthTime"
+							className="block px-1 font-semibold text-primary text-xs tracking-wide"
+						>
+							出生时间（可选）
+						</label>
+						<input
+							id="birthTime"
+							type="time"
+							value={birthTime}
+							onChange={(e) => setBirthTime(e.target.value)}
+							className="soft-shadow w-full rounded-xl bg-surface-container-lowest p-4 text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+						/>
+					</div>
+
+					{/* 出生身高/体重（可选） */}
+					<div className="flex gap-3">
+						<div className="flex-1 space-y-2">
+							<label
+								htmlFor="birthHeight"
+								className="block px-1 font-semibold text-primary text-xs tracking-wide"
+							>
+								出生身高 (cm)
+							</label>
+							<input
+								id="birthHeight"
+								type="number"
+								inputMode="decimal"
+								step="0.1"
+								value={birthHeight}
+								onChange={(e) => setBirthHeight(e.target.value)}
+								placeholder="选填"
+								className="soft-shadow w-full rounded-xl bg-surface-container-lowest p-4 text-on-surface placeholder:text-text-soft focus:outline-none focus:ring-1 focus:ring-primary"
+								aria-invalid={!!errors.birthHeight}
+							/>
+							{errors.birthHeight && (
+								<p className="px-1 text-destructive text-sm">
+									{errors.birthHeight}
+								</p>
+							)}
+						</div>
+						<div className="flex-1 space-y-2">
+							<label
+								htmlFor="birthWeight"
+								className="block px-1 font-semibold text-primary text-xs tracking-wide"
+							>
+								出生体重 (kg)
+							</label>
+							<input
+								id="birthWeight"
+								type="number"
+								inputMode="decimal"
+								step="0.1"
+								value={birthWeight}
+								onChange={(e) => setBirthWeight(e.target.value)}
+								placeholder="选填"
+								className="soft-shadow w-full rounded-xl bg-surface-container-lowest p-4 text-on-surface placeholder:text-text-soft focus:outline-none focus:ring-1 focus:ring-primary"
+								aria-invalid={!!errors.birthWeight}
+							/>
+							{errors.birthWeight && (
+								<p className="px-1 text-destructive text-sm">
+									{errors.birthWeight}
+								</p>
+							)}
+						</div>
+					</div>
+				</div>
+
+				<div className="fixed inset-x-0 bottom-0 mx-auto w-full max-w-md bg-background/80 p-5 backdrop-blur-md">
+					<button
+						type="submit"
+						disabled={submitting}
+						className="soft-shadow flex h-14 w-full items-center justify-center rounded-full bg-primary font-semibold text-[18px] text-white disabled:opacity-60"
+					>
+						{submitting ? "保存中…" : isEdit ? "保存修改" : "完成创建"}
+					</button>
+				</div>
+			</form>
+		</div>
+	);
 }

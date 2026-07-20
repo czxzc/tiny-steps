@@ -9,8 +9,13 @@
 			"default": "./src/*.ts"
 		}
 	},
-	"scripts": {},
+	"scripts": {
+		"test": "vitest run",
+		"test:watch": "vitest"
+	},
 	"dependencies": {
+		"@aws-sdk/client-s3": "catalog:",
+		"@aws-sdk/s3-request-presigner": "catalog:",
 		"@tiny-steps/db": "workspace:*",
 		"@tiny-steps/env": "workspace:*",
 		"@trpc/client": "catalog:",
@@ -22,6 +27,7 @@
 	"devDependencies": {
 		"@tiny-steps/config": "workspace:*",
 		"hono": "catalog:",
-		"typescript": "catalog:"
+		"typescript": "catalog:",
+		"vitest": "^3.0.0"
 	}
 }

@@ -15,6 +15,7 @@ import {
 import type { Route } from "./+types/root";
 import Loader from "./components/loader";
 import { ThemeProvider } from "./components/theme-provider";
+import { CurrentBabyProvider } from "./lib/current-baby";
 import { getSession } from "./utils/auth";
 import { queryClient } from "./utils/trpc";
 
@@ -98,7 +99,9 @@ export default function App() {
 				disableTransitionOnChange
 				storageKey="tiny-steps-theme"
 			>
-				<Outlet />
+				<CurrentBabyProvider>
+					<Outlet />
+				</CurrentBabyProvider>
 				<Toaster richColors />
 			</ThemeProvider>
 		</QueryClientProvider>

@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
+import BabySwitcher from "@/components/baby-switcher";
 import BottomNav from "@/components/bottom-nav";
+import CurrentBabyCard from "@/components/current-baby-card";
+import { CURRENT_BABY_STORAGE_KEY } from "../lib/current-baby";
 import { signOut } from "../utils/auth";
+import { queryClient } from "../utils/trpc";
 import type { Route } from "./+types/profile";
 
 export function meta(_: Route.MetaArgs) {
@@ -53,6 +57,9 @@ export default function Profile() {
 				toast.error(error.message ?? "退出失败，请重试");
 				return;
 			}
+			// 清掉上一账号的缓存与当前宝宝选择，避免换账号后短暂串号
+			queryClient.clear();
+			localStorage.removeItem(CURRENT_BABY_STORAGE_KEY);
 			navigate("/login", { replace: true });
 		} catch {
 			toast.error("网络异常，请稍后重试");
@@ -87,6 +94,17 @@ export default function Profile() {
 			</header>
 
 			<main className="flex-1 px-[20px] pb-32">
+				{/* 我的宝宝：切换 + 当前档案管理 */}
+				<section className="mt-6 mb-8 space-y-3">
+					<div className="flex items-center justify-between">
+						<span className="font-semibold text-primary text-xs tracking-wide">
+							我的宝宝
+						</span>
+						<BabySwitcher />
+					</div>
+					<CurrentBabyCard />
+				</section>
+
 				{/* User Info */}
 				<section className="mt-8 mb-8 flex flex-col items-center">
 					<div className="relative mb-4">

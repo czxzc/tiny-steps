@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
+import { CURRENT_BABY_STORAGE_KEY } from "../lib/current-baby";
 import { signUp } from "../utils/auth";
+import { queryClient } from "../utils/trpc";
 import type { Route } from "./+types/register";
 
 export function meta(_: Route.MetaArgs) {
@@ -56,6 +58,8 @@ export default function Register() {
 				toast.error(error.message ?? "注册失败，请稍后再试");
 				return;
 			}
+			queryClient.clear();
+			localStorage.removeItem(CURRENT_BABY_STORAGE_KEY);
 			toast.success("账号创建成功");
 			navigate("/", { replace: true });
 		} catch {

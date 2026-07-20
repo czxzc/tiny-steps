@@ -16,19 +16,19 @@
 
 ### 功能 1: 数据与计算
 
-- [ ] T-001: 定义 `babies` schema（含 userId 外键、索引）并 generate + migrate ~15min
-- [ ] T-002: 月龄计算工具 `calcAge`/`formatAge`（三种格式 + 早于出生日期错误标志），含单测 ~30min
+- [x] T-001: 定义 `babies` schema（含 userId 外键、索引）并 generate + migrate ~15min
+- [x] T-002: 月龄计算工具 `calcAge`/`formatAge`（三种格式 + 早于出生日期错误标志），含单测 ~30min
 
 ### 功能 2: 档案接口
 
-- [ ] T-003: baby CRUD procedures（list/get/create/update/delete，归属校验，返回派生 age） ~30min
+- [x] T-003: baby CRUD procedures（list/get/create/update/delete，归属校验，返回派生 age） ~30min
 
 ### 功能 3: 档案页面
 
-- [ ] T-004: 创建/编辑宝宝页（baby.new）表单联动与 zod 校验 ~30min
+- [x] T-004: 创建/编辑宝宝页（baby.new）表单联动与 zod 校验 ~30min
 - [ ] T-005: 头像上传联动（选择器 + 预览，写入 `avatarStorageKey`）+ 让 `baby.get/list` 复用 storage 附加派生 `avatarUrl` ~15min
-- [ ] T-006: 当前宝宝 store（localStorage + context）+ 多宝宝切换 UI ~30min
-- [ ] T-007: 编辑档案入口 + 删除二次确认 + 验证改生日后月龄展示同步 ~30min
+- [x] T-006: 当前宝宝 store（localStorage + context）+ 多宝宝切换 UI ~30min
+- [x] T-007: 编辑档案入口 + 删除二次确认 + 验证改生日后月龄展示同步 ~30min
 
 ## 依赖关系
 

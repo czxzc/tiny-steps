@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
+import { CURRENT_BABY_STORAGE_KEY } from "../lib/current-baby";
 import { signIn } from "../utils/auth";
+import { queryClient } from "../utils/trpc";
 import type { Route } from "./+types/login";
 
 export function meta(_: Route.MetaArgs) {
@@ -52,6 +54,9 @@ export default function Login() {
 				toast.error(error.message ?? "登录失败，请检查邮箱或密码");
 				return;
 			}
+			// 登录成功清掉可能残留的上一账号缓存
+			queryClient.clear();
+			localStorage.removeItem(CURRENT_BABY_STORAGE_KEY);
 			toast.success("欢迎回来");
 			navigate("/", { replace: true });
 		} catch {
