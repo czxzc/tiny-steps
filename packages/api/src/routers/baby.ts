@@ -77,23 +77,23 @@ const updateInput = babyFields
 		{ message: "没有需要更新的字段" },
 	);
 
+function toUTCDay(d: Date): number {
+	return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
 /**
- * 出生日期不得晚于「今天」。按日历日比较：优先用客户端传入的本地 today，
- * 否则退回服务端 UTC 今天（严格，不放宽），保证 API 层不接受未来日期。
+ * 「不得晚于今天」的上界（UTC 日历日）。客户端 today 只能收紧、不能放宽：
+ * 取 min(客户端 today, 服务端今天+1 日历日)。+1 天覆盖最东时区的合法「今天」，
+ * 同时防止伪造未来 today（如 2099）绕过校验。
  */
+function maxAllowedDay(clientToday?: string): number {
+	const serverMax = toUTCDay(new Date(Date.now() + 24 * 60 * 60 * 1000));
+	if (!clientToday) return serverMax;
+	return Math.min(toUTCDay(new Date(`${clientToday}T00:00:00Z`)), serverMax);
+}
+
 function assertBirthdayNotFuture(birthday: Date, today?: string) {
-	const ref = today ? new Date(`${today}T00:00:00Z`) : new Date();
-	const maxDay = Date.UTC(
-		ref.getUTCFullYear(),
-		ref.getUTCMonth(),
-		ref.getUTCDate(),
-	);
-	const birthdayDay = Date.UTC(
-		birthday.getUTCFullYear(),
-		birthday.getUTCMonth(),
-		birthday.getUTCDate(),
-	);
-	if (birthdayDay > maxDay) {
+	if (toUTCDay(birthday) > maxAllowedDay(today)) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
 			message: "出生日期不能晚于今天",

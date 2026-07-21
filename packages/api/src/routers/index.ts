@@ -1,6 +1,8 @@
 import { protectedProcedure, publicProcedure, router } from "../index";
 import { babyRouter } from "./baby";
 import { mediaRouter } from "./media";
+import { metricRouter } from "./metric";
+import { vaccineRouter } from "./vaccine";
 
 export const appRouter = router({
 	healthCheck: publicProcedure.query(() => {
@@ -11,5 +13,7 @@ export const appRouter = router({
 	}),
 	baby: babyRouter,
 	media: mediaRouter,
+	metric: metricRouter,
+	vaccine: vaccineRouter,
 });
 export type AppRouter = typeof appRouter;

@@ -1,160 +1,363 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router";
 import BottomNav from "@/components/bottom-nav";
+import Loader from "@/components/loader";
+import { VaccineDeleteDialog } from "@/components/vaccine-delete-dialog";
+import {
+	VaccineFormDialog,
+	type VaccineRecordDTO,
+} from "@/components/vaccine-form-dialog";
+import { useCurrentBaby } from "../lib/current-baby";
+import { trpc } from "../utils/trpc";
 import type { Route } from "./+types/vaccines";
 
-export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "疫苗接种记录 - 宝宝记" },
-    { name: "description", content: "宝宝的疫苗接种时间轴与进度" },
-  ];
+export function meta(_: Route.MetaArgs) {
+	return [
+		{ title: "疫苗接种记录 - 宝宝记" },
+		{ name: "description", content: "宝宝的疫苗接种记录与待接种提醒" },
+	];
 }
 
-const vaccineRecords = [
-  {
-    name: "乙肝疫苗 (第三剂)",
-    date: "2023年10月15日",
-    location: "朝阳区妇幼保健院",
-    status: "done" as const,
-  },
-  {
-    name: "五联疫苗 (第二剂)",
-    date: "2023年09月12日",
-    location: "朝阳区妇幼保健院",
-    status: "done" as const,
-  },
-  {
-    name: "麻腮风疫苗 (第一剂)",
-    date: "预计 2024年03月",
-    location: "",
-    status: "pending" as const,
-  },
-];
+/** 本地日历日 YYYY-MM-DD，传给后端做「今天」边界与月龄计算。 */
+function localTodayISO() {
+	const n = new Date();
+	return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+}
+
+function formatDate(value: string | Date) {
+	const d = new Date(value);
+	return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+}
+
+type Tab = "done" | "upcoming";
+
+type DialogState =
+	| { type: "create" }
+	| { type: "edit"; record: VaccineRecordDTO }
+	| { type: "delete"; record: VaccineRecordDTO }
+	| null;
 
 export default function Vaccines() {
-  return (
-    <>
-      {/* Top AppBar */}
-      <header className="fixed top-0 w-full h-14 flex items-center justify-between px-container-padding bg-surface z-50">
-        <Link to="/" className="w-10 flex items-center justify-start active-scale text-primary" aria-label="返回">
-          <span className="material-symbols-outlined">arrow_back</span>
-        </Link>
-        <h1 className="font-headline-md text-headline-md-mobile text-primary flex-1 text-center">疫苗接种记录</h1>
-        <div className="w-10 flex items-center justify-end">
-          <button className="active-scale p-2 bg-surface-container-low rounded-full" aria-label="搜索">
-            <span className="material-symbols-outlined text-primary">search</span>
-          </button>
-        </div>
-      </header>
+	const { currentBaby, isLoading } = useCurrentBaby();
+	const [tab, setTab] = useState<Tab>("done");
+	const [dialog, setDialog] = useState<DialogState>(null);
 
-      <main className="pt-20 pb-32 px-container-padding">
-        {/* Summary Card */}
-        <section className="mb-section-margin">
-          <div className="bg-primary-container p-6 rounded-3xl shadow-[0_8px_24px_rgba(152,180,166,0.12)] relative overflow-hidden">
-            <div className="relative z-10">
-              <p className="font-label-caps text-label-caps text-on-primary-fixed-variant mb-1">接种进度</p>
-              <div className="flex items-end gap-2 mb-4">
-                <span className="font-age-display-mobile text-age-display-mobile text-on-primary-container">12</span>
-                <span className="font-body-lg text-body-lg text-on-primary-container opacity-80 pb-1">/ 24 剂次</span>
-              </div>
-              <div className="w-full h-2 bg-white/30 rounded-full overflow-hidden">
-                <div className="h-full bg-white rounded-full transition-all duration-1000" style={{ width: "50%" }} />
-              </div>
-            </div>
-            {/* Background decoration */}
-            <span className="material-symbols-outlined absolute -right-4 -bottom-4 text-white/10 text-[120px] pointer-events-none">
-              vaccines
-            </span>
-          </div>
-        </section>
+	const babyId = currentBaby?.id ?? "";
+	const today = localTodayISO();
 
-        {/* Timeline Section */}
-        <section className="space-y-6">
-          <h2 className="font-headline-md text-headline-md-mobile text-on-surface mb-stack-gap">接种时间轴</h2>
+	const listQuery = useQuery({
+		...trpc.vaccine.list.queryOptions({ babyId, today }),
+		enabled: !!babyId,
+	});
+	const upcomingQuery = useQuery({
+		...trpc.vaccine.upcoming.queryOptions({ babyId, today }),
+		enabled: !!babyId,
+	});
 
-          {vaccineRecords.map((record, index) => (
-            <div key={index} className={`timeline-item relative ${index < vaccineRecords.length - 1 ? "timeline-line-vaccine" : ""}`}>
-              <div className="flex gap-4">
-                {/* Node */}
-                {record.status === "done" ? (
-                  <div className="relative z-10 w-6 h-6 rounded-full bg-sage-deep border-4 border-white flex items-center justify-center mt-1 flex-shrink-0">
-                    <span className="material-symbols-outlined text-[12px] text-white" style={{ fontVariationSettings: "'wght' 700" }}>
-                      check
-                    </span>
-                  </div>
-                ) : (
-                  <div className="relative z-10 w-6 h-6 rounded-full bg-butter-glow border-4 border-white flex items-center justify-center mt-1 flex-shrink-0">
-                    <div className="w-1.5 h-1.5 rounded-full bg-tertiary" />
-                  </div>
-                )}
+	// 加载中：先展示 loader，避免当前宝宝未就绪时 babyId 为空、误触发创建。
+	if (isLoading) {
+		return (
+			<>
+				<Header />
+				<main className="grid min-h-[70dvh] place-items-center px-container-padding pt-20 pb-32">
+					<Loader />
+				</main>
+				<BottomNav />
+			</>
+		);
+	}
 
-                {/* Card */}
-                {record.status === "done" ? (
-                  <div className="flex-1 bg-white p-4 rounded-2xl shadow-[0_4px_12px_rgba(152,180,166,0.08)] active-scale">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-headline-md text-headline-md-mobile text-on-surface">{record.name}</h3>
-                      <span className="bg-primary-fixed text-on-primary-fixed-variant px-2 py-0.5 rounded-full font-label-caps text-[10px] flex-shrink-0 ml-2">
-                        已接种
-                      </span>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-text-soft">
-                        <span className="material-symbols-outlined text-[16px]">event</span>
-                        <span className="text-body-md">{record.date}</span>
-                      </div>
-                      {record.location && (
-                        <div className="flex items-center gap-2 text-text-soft">
-                          <span className="material-symbols-outlined text-[16px]">location_on</span>
-                          <span className="text-body-md">{record.location}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex-1 bg-white/60 border border-dashed border-outline-variant p-4 rounded-2xl active-scale">
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-headline-md text-headline-md-mobile text-on-surface-variant opacity-80">{record.name}</h3>
-                      <span className="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2 py-0.5 rounded-full font-label-caps text-[10px] flex-shrink-0 ml-2">
-                        待接种
-                      </span>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-text-soft opacity-60">
-                        <span className="material-symbols-outlined text-[16px]">schedule</span>
-                        <span className="text-body-md">{record.date}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </section>
+	// 无当前宝宝：空状态引导创建。
+	if (!currentBaby) {
+		return (
+			<>
+				<Header />
+				<main className="flex min-h-[70dvh] flex-col items-center justify-center px-container-padding pt-20 pb-32 text-center">
+					<div className="mb-4 grid h-20 w-20 place-items-center rounded-full bg-primary-container">
+						<span className="material-symbols-outlined text-[40px] text-on-primary-container">
+							vaccines
+						</span>
+					</div>
+					<h2 className="mb-2 font-headline-md text-headline-md-mobile text-on-surface">
+						还没有宝宝档案
+					</h2>
+					<p className="mb-6 text-sm text-text-soft">
+						创建宝宝档案后即可记录疫苗接种
+					</p>
+					<Link
+						to="/baby/new"
+						className="soft-shadow flex h-12 items-center justify-center rounded-full bg-primary px-8 font-semibold text-white"
+					>
+						创建宝宝档案
+					</Link>
+				</main>
+				<BottomNav />
+			</>
+		);
+	}
 
-        {/* Stats Grid */}
-        <section className="mt-section-margin grid grid-cols-2 gap-4">
-          <div className="bg-white p-4 rounded-3xl shadow-[0_8px_24px_rgba(152,180,166,0.06)] flex flex-col justify-center items-center text-center">
-            <div className="w-10 h-10 bg-coral-warm/10 rounded-full flex items-center justify-center mb-2">
-              <span className="material-symbols-outlined text-coral-warm">history</span>
-            </div>
-            <p className="font-label-caps text-[10px] text-text-soft">距离上次</p>
-            <p className="font-headline-md text-on-surface">123 天</p>
-          </div>
-          <div className="bg-white p-4 rounded-3xl shadow-[0_8px_24px_rgba(152,180,166,0.06)] flex flex-col justify-center items-center text-center">
-            <div className="w-10 h-10 bg-secondary-fixed-dim/20 rounded-full flex items-center justify-center mb-2">
-              <span className="material-symbols-outlined text-secondary">priority_high</span>
-            </div>
-            <p className="font-label-caps text-[10px] text-text-soft">下次预约</p>
-            <p className="font-headline-md text-on-surface">3月后</p>
-          </div>
-        </section>
-      </main>
+	const doneRecords = listQuery.data ?? [];
+	const upcomingRecords = upcomingQuery.data ?? [];
 
-      {/* FAB */}
-      <button className="fixed bottom-24 right-container-padding w-14 h-14 bg-primary text-white rounded-2xl shadow-[0_8px_24px_rgba(74,100,88,0.3)] flex items-center justify-center active-scale z-50" aria-label="添加接种记录">
-        <span className="material-symbols-outlined text-[32px]">add</span>
-      </button>
+	return (
+		<>
+			<Header />
+			<main className="px-container-padding pt-20 pb-32">
+				{/* Tabs */}
+				<div className="mb-section-margin flex rounded-full bg-surface-container-low p-1">
+					<TabButton
+						active={tab === "done"}
+						onClick={() => setTab("done")}
+						label={`已接种${doneRecords.length ? ` (${doneRecords.length})` : ""}`}
+					/>
+					<TabButton
+						active={tab === "upcoming"}
+						onClick={() => setTab("upcoming")}
+						label={`待接种${upcomingRecords.length ? ` (${upcomingRecords.length})` : ""}`}
+					/>
+				</div>
 
-      <BottomNav />
-    </>
-  );
+				{tab === "done" ? (
+					<DoneList
+						records={doneRecords}
+						loading={listQuery.isLoading}
+						onEdit={(record) => setDialog({ type: "edit", record })}
+						onDelete={(record) => setDialog({ type: "delete", record })}
+					/>
+				) : (
+					<UpcomingList
+						records={upcomingRecords}
+						loading={upcomingQuery.isLoading}
+						onEdit={(record) => setDialog({ type: "edit", record })}
+					/>
+				)}
+			</main>
+
+			{/* FAB */}
+			<button
+				type="button"
+				onClick={() => setDialog({ type: "create" })}
+				className="active-scale fixed right-container-padding bottom-24 z-50 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-[0_8px_24px_rgba(74,100,88,0.3)]"
+				aria-label="添加接种记录"
+			>
+				<span className="material-symbols-outlined text-[32px]">add</span>
+			</button>
+
+			<BottomNav />
+
+			{dialog?.type === "create" && (
+				<VaccineFormDialog babyId={babyId} onClose={() => setDialog(null)} />
+			)}
+			{dialog?.type === "edit" && (
+				<VaccineFormDialog
+					babyId={babyId}
+					record={dialog.record}
+					onClose={() => setDialog(null)}
+				/>
+			)}
+			{dialog?.type === "delete" && (
+				<VaccineDeleteDialog
+					recordId={dialog.record.id}
+					recordName={dialog.record.vaccineName}
+					onClose={() => setDialog(null)}
+				/>
+			)}
+		</>
+	);
+}
+
+function Header() {
+	return (
+		<header className="fixed top-0 z-40 flex h-14 w-full items-center justify-center bg-surface px-container-padding">
+			<h1 className="font-headline-md text-headline-md-mobile text-primary">
+				疫苗接种记录
+			</h1>
+		</header>
+	);
+}
+
+function TabButton({
+	active,
+	onClick,
+	label,
+}: {
+	active: boolean;
+	onClick: () => void;
+	label: string;
+}) {
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			className={`flex-1 rounded-full py-2.5 font-semibold text-sm transition-colors ${
+				active
+					? "bg-primary text-white shadow-[0_2px_8px_rgba(74,100,88,0.2)]"
+					: "text-text-soft"
+			}`}
+		>
+			{label}
+		</button>
+	);
+}
+
+function DoneList({
+	records,
+	loading,
+	onEdit,
+	onDelete,
+}: {
+	records: VaccineRecordDTO[];
+	loading: boolean;
+	onEdit: (r: VaccineRecordDTO) => void;
+	onDelete: (r: VaccineRecordDTO) => void;
+}) {
+	if (loading) {
+		return <p className="py-16 text-center text-sm text-text-soft">加载中…</p>;
+	}
+	if (records.length === 0) {
+		return (
+			<EmptyState
+				icon="vaccines"
+				title="还没有接种记录"
+				desc="点击右下角按钮添加第一条疫苗记录"
+			/>
+		);
+	}
+	return (
+		<div className="space-y-4">
+			{records.map((record) => (
+				<div
+					key={record.id}
+					className="rounded-2xl bg-white p-4 shadow-[0_4px_12px_rgba(152,180,166,0.08)]"
+				>
+					<div className="mb-2 flex items-start justify-between gap-2">
+						<h3 className="font-headline-md text-headline-md-mobile text-on-surface">
+							{record.vaccineName}
+						</h3>
+						<span className="ml-2 flex-shrink-0 rounded-full bg-primary-fixed px-2 py-0.5 font-label-caps text-[10px] text-on-primary-fixed-variant">
+							{record.age.months}
+						</span>
+					</div>
+					<div className="space-y-2">
+						<InfoRow icon="event" text={formatDate(record.vaccinationDate)} />
+						{record.location && (
+							<InfoRow icon="location_on" text={record.location} />
+						)}
+						{record.batchNo && (
+							<InfoRow icon="qr_code_2" text={`批次 ${record.batchNo}`} />
+						)}
+						{record.note && <InfoRow icon="notes" text={record.note} />}
+					</div>
+					<div className="mt-3 flex justify-end gap-2 border-outline-variant/40 border-t pt-3">
+						<button
+							type="button"
+							onClick={() => onEdit(record)}
+							className="flex items-center gap-1 rounded-full px-3 py-1.5 text-primary text-sm hover:bg-surface-container-low"
+						>
+							<span className="material-symbols-outlined text-[18px]">
+								edit
+							</span>
+							编辑
+						</button>
+						<button
+							type="button"
+							onClick={() => onDelete(record)}
+							className="flex items-center gap-1 rounded-full px-3 py-1.5 text-destructive text-sm hover:bg-destructive/10"
+						>
+							<span className="material-symbols-outlined text-[18px]">
+								delete
+							</span>
+							删除
+						</button>
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+type UpcomingRecord = VaccineRecordDTO & { daysUntil: number };
+
+function UpcomingList({
+	records,
+	loading,
+	onEdit,
+}: {
+	records: UpcomingRecord[];
+	loading: boolean;
+	onEdit: (r: VaccineRecordDTO) => void;
+}) {
+	if (loading) {
+		return <p className="py-16 text-center text-sm text-text-soft">加载中…</p>;
+	}
+	if (records.length === 0) {
+		return (
+			<EmptyState
+				icon="event_available"
+				title="暂无待接种提醒"
+				desc="为疫苗记录填写「下次接种时间」后会在这里提醒"
+			/>
+		);
+	}
+	return (
+		<div className="space-y-4">
+			{records.map((record) => (
+				<button
+					type="button"
+					key={record.id}
+					onClick={() => onEdit(record)}
+					className="active-scale w-full rounded-2xl border border-outline-variant border-dashed bg-white/60 p-4 text-left"
+				>
+					<div className="flex items-start justify-between gap-2">
+						<h3 className="font-headline-md text-headline-md-mobile text-on-surface">
+							{record.vaccineName}
+						</h3>
+						<span className="ml-2 flex-shrink-0 rounded-full bg-tertiary-fixed px-2 py-0.5 font-label-caps text-[10px] text-on-tertiary-fixed-variant">
+							{record.daysUntil === 0 ? "就是今天" : `${record.daysUntil} 天后`}
+						</span>
+					</div>
+					<div className="mt-2 space-y-2">
+						{record.nextDate && (
+							<InfoRow icon="schedule" text={formatDate(record.nextDate)} />
+						)}
+						{record.location && (
+							<InfoRow icon="location_on" text={record.location} />
+						)}
+					</div>
+				</button>
+			))}
+		</div>
+	);
+}
+
+function InfoRow({ icon, text }: { icon: string; text: string }) {
+	return (
+		<div className="flex items-center gap-2 text-text-soft">
+			<span className="material-symbols-outlined text-[16px]">{icon}</span>
+			<span className="text-body-md">{text}</span>
+		</div>
+	);
+}
+
+function EmptyState({
+	icon,
+	title,
+	desc,
+}: {
+	icon: string;
+	title: string;
+	desc: string;
+}) {
+	return (
+		<div className="flex flex-col items-center justify-center py-16 text-center">
+			<div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-surface-container-low">
+				<span className="material-symbols-outlined text-[32px] text-text-soft">
+					{icon}
+				</span>
+			</div>
+			<h3 className="mb-1 font-semibold text-on-surface">{title}</h3>
+			<p className="text-sm text-text-soft">{desc}</p>
+		</div>
+	);
 }

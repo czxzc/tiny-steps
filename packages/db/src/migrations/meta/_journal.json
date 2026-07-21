@@ -22,6 +22,13 @@
       "when": 1784561383486,
       "tag": "0002_demonic_kat_farrell",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1784599761687,
+      "tag": "0003_gray_legion",
+      "breakpoints": true
     }
   ]
 }

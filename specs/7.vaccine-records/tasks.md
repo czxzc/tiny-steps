@@ -16,14 +16,14 @@
 
 ### 功能 1: 数据与接口
 
-- [ ] T-001: 定义 `vaccine_records` schema（含索引、字段）并 generate + migrate ~15min
-- [ ] T-002: vaccine CRUD procedures（list 已接种排序 + create/update/delete，归属校验，派生月龄，日期校验） ~30min
-- [ ] T-003: `upcoming` 待接种查询（nextDate≥today 升序 + 距今天数） ~15min
+- [x] T-001: 定义 `vaccine_records` schema（含索引、字段）并 generate + migrate ~15min
+- [x] T-002: vaccine CRUD procedures（list 已接种排序 + create/update/delete，归属校验，派生月龄，日期校验） ~30min
+- [x] T-003: `upcoming` 待接种查询（nextDate≥today 升序 + 距今天数） ~15min
 
 ### 功能 2: 疫苗页面
 
-- [ ] T-004: 疫苗记录页（vaccines）已接种/待接种 Tab + 列表卡片渲染 ~30min
-- [ ] T-005: 新增/编辑疫苗弹窗表单 + 删除二次确认 ~30min
+- [x] T-004: 疫苗记录页（vaccines）已接种/待接种 Tab + 列表卡片渲染 ~30min
+- [x] T-005: 新增/编辑疫苗弹窗表单 + 删除二次确认 ~30min
 
 ## 依赖关系
 
