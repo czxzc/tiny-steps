@@ -14,7 +14,7 @@ description: 密钥处理、环境变量与敏感数据约定
 ## 数据与接口
 
 - 这是育儿应用，涉及**儿童照片、出生日期、成长健康数据等隐私信息**——按最小化原则采集与返回，接口只返回当前用户有权访问的宝宝数据。
-- 每个 tRPC procedure 需做**鉴权与归属校验**（当前 `context` 的 `auth`/`session` 尚为占位 `null`，接入认证后务必在 procedure 层校验用户对 baby 记录的所有权）。
+- 每个 tRPC procedure 需做**鉴权与归属校验**（已接入 better-auth，`context` 注入 `session`/`user`，业务接口一律用 `protectedProcedure` 并校验用户对 baby/记录的所有权）。
 - 用户输入一律用 zod 校验（procedure input schema），不要信任前端传入的 id 直接查询。
 
 ## 上传与存储

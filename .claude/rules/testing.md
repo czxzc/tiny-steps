@@ -1,10 +1,10 @@
 ---
-description: 测试约定与目标；当前仓库尚未引入测试框架
+description: 测试约定与目标；已接入 Vitest(单测) 与 Playwright(E2E)
 ---
 
 # 测试
 
-> 现状：仓库暂未配置测试框架（无 vitest/jest/playwright 依赖），CI 中主要靠 `pnpm run check-types` 与 `pnpm run check` 把关。新增测试时遵循以下约定。
+> 现状：已接入 **Vitest**（后端单测，见 `packages/api`，`pnpm -F @tiny-steps/api test`）与 **Playwright**（前端 E2E，见 `apps/web/e2e`，`pnpm -F web test:e2e`）。类型检查（`pnpm run check-types` + `pnpm -F web typecheck`）与 `pnpm run check` 仍是第一道防线。新增测试遵循以下约定。
 
 ## 类型即第一道防线
 
