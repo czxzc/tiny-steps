@@ -133,3 +133,19 @@ export function listTimelineRecords(
 		.orderBy(desc(growthRecords.recordDate), desc(growthRecords.id))
 		.limit(limit + 1);
 }
+
+/** 某宝宝最近一条成长记录（供首页最近动态）。 */
+export async function getLatestRecord(
+	babyId: string,
+	userId: string,
+): Promise<GrowthRecord | null> {
+	const rows = await db
+		.select()
+		.from(growthRecords)
+		.where(
+			and(eq(growthRecords.babyId, babyId), eq(growthRecords.userId, userId)),
+		)
+		.orderBy(desc(growthRecords.recordDate), desc(growthRecords.id))
+		.limit(1);
+	return rows[0] ?? null;
+}

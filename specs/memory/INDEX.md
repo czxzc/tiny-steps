@@ -12,3 +12,4 @@
 - [媒体上传就绪](media-upload-conventions.md) — MediaUploader 组件 + media procedures，feature4/2.T-005 复用；含清理/CORS 待办 | tags: media,upload,s3,avatar,发布页,feature4
 - [成长指标与疫苗就绪](metrics-vaccine-ready.md) — metric.latest/vaccine.upcoming 供首页 feature 8；并行 subagent 构建经验 | tags: metric,vaccine,recharts,首页,feature8,并行
 - [成长记录就绪](growth-record-ready.md) — record CRUD + media 关联 + listRecordsByBaby，供时间轴 feature5/首页 feature8 | tags: record,timeline,feature5,feature8,media关联,milestone
+- [项目状态](project-status.md) — 8 feature 完成度 + 唯一遗留 2.T-005 头像 + 清理待办 | tags: 进度,dashboard,feature8,头像,收尾

@@ -1,5 +1,6 @@
 import { protectedProcedure, publicProcedure, router } from "../index";
 import { babyRouter } from "./baby";
+import { dashboardRouter } from "./dashboard";
 import { mediaRouter } from "./media";
 import { metricRouter } from "./metric";
 import { recordRouter } from "./record";
@@ -13,6 +14,7 @@ export const appRouter = router({
 		return ctx.user;
 	}),
 	baby: babyRouter,
+	dashboard: dashboardRouter,
 	media: mediaRouter,
 	metric: metricRouter,
 	record: recordRouter,

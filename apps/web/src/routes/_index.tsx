@@ -1,156 +1,338 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
+import BabySwitcher from "@/components/baby-switcher";
 import BottomNav from "@/components/bottom-nav";
+import Loader from "@/components/loader";
+import { useCurrentBaby } from "../lib/current-baby";
+import { trpc } from "../utils/trpc";
 import type { Route } from "./+types/_index";
 
-export function meta({ }: Route.MetaArgs) {
-  return [
-    { title: "宝宝记 - 首页" },
-    { name: "description", content: "记录宝宝的每一份成长" },
-  ];
+export function meta(_: Route.MetaArgs) {
+	return [
+		{ title: "宝宝记 - 首页" },
+		{ name: "description", content: "记录宝宝的每一份成长" },
+	];
 }
 
+function localTodayISO() {
+	const n = new Date();
+	return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+}
+
+function formatCnDate(d: string | Date) {
+	const dt = new Date(d);
+	return `${dt.getUTCFullYear()}年${String(dt.getUTCMonth() + 1).padStart(2, "0")}月${String(dt.getUTCDate()).padStart(2, "0")}日`;
+}
+
+const genderLabel: Record<string, string> = {
+	male: "小王子",
+	female: "小公主",
+	other: "宝宝",
+};
+
 export default function Home() {
-  return (
-    <div className="bg-surface text-on-surface font-body-md min-h-screen pb-24 overflow-x-hidden">
-      {/* Top App Bar */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-surface/80 backdrop-blur-md flex items-center justify-between px-[20px] h-14 w-full">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>
-            child_care
-          </span>
-          <h1 className="font-headline-md text-[20px] leading-7 font-semibold text-primary">宝宝记</h1>
-        </div>
-        {/* <div className="flex items-center gap-4">
-          <button className="squishy-active p-2 rounded-full hover:bg-surface-container-low transition-colors" aria-label="通知">
-            <span className="material-symbols-outlined text-on-surface-variant">notifications</span>
-          </button>
-          <button className="squishy-active p-2 rounded-full hover:bg-surface-container-low transition-colors" aria-label="设置">
-            <span className="material-symbols-outlined text-on-surface-variant">settings</span>
-          </button>
-        </div> */}
-      </header>
+	const {
+		currentBaby,
+		currentBabyId,
+		isLoading: babyLoading,
+	} = useCurrentBaby();
 
-      <main className="mt-14 px-[20px] space-y-8 pt-4">
-        {/* Baby Profile & Age Section */}
-        <section className="relative overflow-hidden rounded-[32px] bg-primary-container/10 p-6 flex flex-col items-center text-center">
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-butter-glow/30 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-primary-fixed-dim/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative mb-4">
-            <div className="w-24 h-24 rounded-full border-4 border-white shadow-xl overflow-hidden ring-4 ring-primary/5">
-              <img
-                className="w-full h-full object-cover"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3TVQgpdVEnyWK2BgFuaxKN8EzMd7-VOXNRG7yzne6AaU3donGFnmDTek4kUHiW7UMtb-pu_4oqjfytTGDWnljCXGY5l28-nQGQLFpJzZWKuJAOXT62KpKB2zVXud6P-ygqY8AZwIuv_fGgPz_cR68tSaPgGc_FTFEU3SY2J1nR2QdHN5VP-XP08oAH2AVmUsTewM8_VXRLeeqr7kCVokk9kqyPTHgP4HaAX7WrocVpPSR4AcpkRgy"
-                alt="宝宝头像"
-              />
-            </div>
-            <div className="absolute bottom-0 right-0 bg-coral-warm text-white w-7 h-7 rounded-full flex items-center justify-center border-2 border-white shadow-md">
-              <span className="material-symbols-outlined text-xs" style={{ fontVariationSettings: "'FILL' 1", fontSize: '14px' }}>
-                favorite
-              </span>
-            </div>
-          </div>
-          <h2 className="font-headline-lg text-[20px] leading-7 font-semibold text-on-surface mb-1">小奶豆</h2>
-          <div className="flex flex-col items-center">
-            <span className="font-age-display-mobile text-[28px] leading-9 font-bold text-sage-deep tracking-tight">6个月12天</span>
-            <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-text-soft mt-1">出生日期: 2023年08月15日</span>
-          </div>
-        </section>
+	const { data, isError } = useQuery({
+		...trpc.dashboard.home.queryOptions({
+			babyId: currentBabyId ?? "",
+			today: localTodayISO(),
+		}),
+		enabled: !!currentBabyId,
+	});
 
-        {/* Primary CTA */}
-        <section>
-          <Link
-            to="/record/new"
-            className="squishy-active w-full bg-primary text-on-primary py-5 rounded-[24px] shadow-[0_8px_24px_rgba(74,100,88,0.15)] flex items-center justify-center gap-3 transition-all"
-          >
-            <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>add_circle</span>
-            <span className="font-headline-md text-[20px] leading-7 font-semibold">写成长记录</span>
-          </Link>
-        </section>
+	if (babyLoading) {
+		return (
+			<div className="grid min-h-dvh place-items-center bg-surface">
+				<Loader />
+			</div>
+		);
+	}
 
-        {/* Quick Shortcuts */}
-        <section className="grid grid-cols-3 gap-[12px]">
-          <Link to="/timeline" className="squishy-active bg-white p-4 rounded-[20px] flex flex-col items-center justify-center shadow-[0_4px_12px_rgba(152,180,166,0.08)] cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary mb-2">
-              <span className="material-symbols-outlined">timeline</span>
-            </div>
-            <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-on-surface-variant">时光轴</span>
-          </Link>
-          <Link to="/growth" className="squishy-active bg-white p-4 rounded-[20px] flex flex-col items-center justify-center shadow-[0_4px_12px_rgba(152,180,166,0.08)] cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-butter-glow flex items-center justify-center text-tertiary mb-2">
-              <span className="material-symbols-outlined">monitoring</span>
-            </div>
-            <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-on-surface-variant">成长曲线</span>
-          </Link>
-          <Link to="/vaccines" className="squishy-active bg-white p-4 rounded-[20px] flex flex-col items-center justify-center shadow-[0_4px_12px_rgba(152,180,166,0.08)] cursor-pointer">
-            <div className="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary mb-2">
-              <span className="material-symbols-outlined">vaccines</span>
-            </div>
-            <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-on-surface-variant">疫苗记录</span>
-          </Link>
-        </section>
+	return (
+		<div className="min-h-screen overflow-x-hidden bg-surface pb-24 font-body-md text-on-surface">
+			<header className="fixed top-0 right-0 left-0 z-50 flex h-14 w-full items-center justify-between bg-surface/80 px-5 backdrop-blur-md">
+				<div className="flex items-center gap-2">
+					<span
+						className="material-symbols-outlined text-primary"
+						style={{ fontVariationSettings: "'FILL' 1" }}
+					>
+						child_care
+					</span>
+					<h1 className="font-headline-md font-semibold text-[20px] text-primary">
+						宝宝记
+					</h1>
+				</div>
+				{currentBaby && <BabySwitcher />}
+			</header>
 
-        {/* Recent Record Card */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-headline-md text-[20px] leading-7 font-semibold text-on-surface">最近动态</h3>
-            <Link to="/timeline" className="text-primary text-[12px] leading-4 font-semibold tracking-[0.05em] flex items-center">
-              查看全部 <span className="material-symbols-outlined text-[16px] ml-1">chevron_right</span>
-            </Link>
-          </div>
-          <div className="bg-white rounded-[28px] overflow-hidden shadow-[0_8px_24px_rgba(152,180,166,0.12)] border border-surface-container">
-            <div className="h-56 w-full relative">
-              <img
-                className="w-full h-full object-cover"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB54IALZpEYMvrOnR5Rst_4re2QtdHZaFtxaa-K9mnMPh9j55oEWWmgarC6JO31uhMY9L18yVRaD9OKdMdLsy56JrxyWh_3bONRJp7LltU-UC5WBIe57vRqCEk9hzcWf3WVnZcLUABTvKAmoVyO9UUJFZd1AWgmA5jRRslkEw-YGR-3anXwn3-02WUDbzdP3j-4ERuFreXc8IQcurXmCeyr7nBwieflL8OTjFLzLs1Mmfi9VWp-ifDK"
-                alt="宝宝记录照片"
-              />
-              <div className="absolute top-4 left-4">
-                <span className="bg-white/90 backdrop-blur-md text-sage-deep px-3 py-1 rounded-full text-[12px] leading-4 font-semibold tracking-[0.05em] shadow-sm">
-                  今天 09:45
-                </span>
-              </div>
-            </div>
-            <div className="p-5 space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-coral-warm flex-shrink-0" />
-                <p className="text-[14px] leading-5 text-on-surface-variant line-clamp-2 leading-relaxed">
-                  今天第一次成功抓住了自己的小脚丫！那个惊讶的小表情真的太可爱了，妈妈赶紧记录下来。宝宝已经开始对周围的一切都充满好奇了。
-                </p>
-              </div>
-              <div className="pt-2 flex items-center gap-4 text-text-soft">
-                <div className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[18px]">favorite</span>
-                  <span className="text-xs">12</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[18px]">chat_bubble</span>
-                  <span className="text-xs">3</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+			{!currentBaby ? (
+				<main className="flex min-h-dvh flex-col items-center justify-center px-8 text-center">
+					<div className="mb-4 grid h-24 w-24 place-items-center rounded-full bg-primary-container/20 text-primary">
+						<span className="material-symbols-outlined text-5xl">
+							child_care
+						</span>
+					</div>
+					<h2 className="font-headline-lg font-semibold text-on-surface text-xl">
+						欢迎来到宝宝记
+					</h2>
+					<p className="mt-2 text-sm text-text-soft">
+						创建宝宝档案，开始记录成长的每一刻
+					</p>
+					<Link
+						to="/baby/new"
+						className="mt-6 rounded-full bg-primary px-8 py-3.5 font-semibold text-on-primary shadow-[0_8px_24px_rgba(74,100,88,0.2)]"
+					>
+						创建宝宝档案
+					</Link>
+				</main>
+			) : (
+				<main className="mt-14 space-y-8 px-5 pt-4">
+					{/* 宝宝卡：头像 / 昵称 / 当前月龄 */}
+					<section className="relative flex flex-col items-center overflow-hidden rounded-[32px] bg-primary-container/10 p-6 text-center">
+						<div className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-butter-glow/30 blur-3xl" />
+						<div className="relative mb-4 h-24 w-24 overflow-hidden rounded-full border-4 border-white shadow-xl ring-4 ring-primary/5">
+							{data?.baby.avatarUrl ? (
+								<img
+									src={data.baby.avatarUrl}
+									alt=""
+									className="h-full w-full object-cover"
+								/>
+							) : (
+								<div className="grid h-full w-full place-items-center bg-primary-fixed text-3xl text-primary">
+									{currentBaby.name[0]}
+								</div>
+							)}
+						</div>
+						<h2 className="mb-1 font-headline-lg font-semibold text-[20px] text-on-surface">
+							{currentBaby.name}
+						</h2>
+						<div className="flex flex-col items-center">
+							<span className="font-bold text-[28px] text-sage-deep tracking-tight">
+								{data?.baby.age.full ?? currentBaby.age.full}
+							</span>
+							<span className="mt-1 font-semibold text-[12px] text-text-soft tracking-wide">
+								{genderLabel[currentBaby.gender]} · 出生{" "}
+								{formatCnDate(currentBaby.birthday)}
+							</span>
+						</div>
+					</section>
 
-        {/* Summary Stats */}
-        <section className="grid grid-cols-2 gap-4 pb-4">
-          <div className="bg-surface-container-low p-5 rounded-[24px] flex flex-col gap-1">
-            <span className="text-text-soft text-[12px] leading-4 font-semibold tracking-[0.05em]">上次体重</span>
-            <span className="font-headline-lg text-[20px] leading-7 font-semibold text-on-surface">
-              8.2 <small className="text-base font-normal">kg</small>
-            </span>
-            <span className="text-sage-deep text-xs mt-1">↑ 比上月增长 0.5kg</span>
-          </div>
-          <div className="bg-surface-container-low p-5 rounded-[24px] flex flex-col gap-1">
-            <span className="text-text-soft text-[12px] leading-4 font-semibold tracking-[0.05em]">上次身高</span>
-            <span className="font-headline-lg text-[20px] leading-7 font-semibold text-on-surface">
-              68.5 <small className="text-base font-normal">cm</small>
-            </span>
-            <span className="text-sage-deep text-xs mt-1">↑ 比上月增长 1.2cm</span>
-          </div>
-        </section>
-      </main>
+					{/* 主 CTA */}
+					<section>
+						<Link
+							to="/record/new"
+							className="flex w-full items-center justify-center gap-3 rounded-[24px] bg-primary py-5 text-on-primary shadow-[0_8px_24px_rgba(74,100,88,0.15)]"
+						>
+							<span
+								className="material-symbols-outlined"
+								style={{ fontVariationSettings: "'FILL' 1" }}
+							>
+								add_circle
+							</span>
+							<span className="font-headline-md font-semibold text-[20px]">
+								写成长记录
+							</span>
+						</Link>
+					</section>
 
-      <BottomNav />
-    </div>
-  );
+					{/* 快捷入口 */}
+					<section className="grid grid-cols-3 gap-3">
+						<QuickLink
+							to="/timeline"
+							icon="timeline"
+							label="时光轴"
+							bg="bg-primary-fixed"
+							fg="text-primary"
+						/>
+						<QuickLink
+							to="/growth"
+							icon="monitoring"
+							label="成长曲线"
+							bg="bg-butter-glow"
+							fg="text-tertiary"
+						/>
+						<QuickLink
+							to="/vaccines"
+							icon="vaccines"
+							label="疫苗记录"
+							bg="bg-secondary-fixed"
+							fg="text-secondary"
+						/>
+					</section>
+
+					{/* 最近动态 */}
+					<section className="space-y-4">
+						<div className="flex items-center justify-between">
+							<h3 className="font-headline-md font-semibold text-[20px] text-on-surface">
+								最近动态
+							</h3>
+							<Link
+								to="/timeline"
+								className="flex items-center font-semibold text-[12px] text-primary"
+							>
+								查看全部
+								<span className="material-symbols-outlined ml-1 text-[16px]">
+									chevron_right
+								</span>
+							</Link>
+						</div>
+						{isError ? (
+							<div className="rounded-[28px] border border-surface-container bg-white p-8 text-center text-sm text-text-soft">
+								动态加载失败，请稍后重试
+							</div>
+						) : data?.latestRecord ? (
+							<Link
+								to={`/record/${data.latestRecord.id}`}
+								className="block overflow-hidden rounded-[28px] border border-surface-container bg-white shadow-[0_8px_24px_rgba(152,180,166,0.12)]"
+							>
+								{data.latestRecord.coverUrl && (
+									<div className="relative h-56 w-full">
+										<img
+											src={data.latestRecord.coverUrl}
+											alt=""
+											className="h-full w-full object-cover"
+										/>
+										<span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 font-semibold text-[12px] text-sage-deep shadow-sm backdrop-blur-md">
+											{formatCnDate(data.latestRecord.recordDate)}
+										</span>
+									</div>
+								)}
+								<div className="space-y-2 p-5">
+									<div className="flex items-center gap-2">
+										{data.latestRecord.isMilestone && (
+											<span className="inline-flex items-center gap-0.5 text-coral-warm text-xs">
+												<span className="material-symbols-outlined text-[16px]">
+													star
+												</span>
+												{data.latestRecord.milestoneName}
+											</span>
+										)}
+										{!data.latestRecord.coverUrl && (
+											<span className="text-text-soft text-xs">
+												{formatCnDate(data.latestRecord.recordDate)}
+											</span>
+										)}
+									</div>
+									{data.latestRecord.summary && (
+										<p className="line-clamp-2 text-[14px] text-on-surface-variant leading-relaxed">
+											{data.latestRecord.summary}
+										</p>
+									)}
+								</div>
+							</Link>
+						) : (
+							<div className="rounded-[28px] border border-surface-container bg-white p-8 text-center text-sm text-text-soft">
+								还没有成长记录，
+								<Link to="/record/new" className="font-semibold text-primary">
+									去记录第一条
+								</Link>
+							</div>
+						)}
+					</section>
+
+					{/* 上次身高体重 */}
+					{data?.latestMetric ? (
+						<section className="grid grid-cols-2 gap-4 pb-4">
+							<StatCard
+								label="上次体重"
+								value={data.latestMetric.weight}
+								unit="kg"
+								delta={data.latestMetric.weightDelta}
+								isFirst={data.latestMetric.isFirst}
+							/>
+							<StatCard
+								label="上次身高"
+								value={data.latestMetric.height}
+								unit="cm"
+								delta={data.latestMetric.heightDelta}
+								isFirst={data.latestMetric.isFirst}
+							/>
+						</section>
+					) : (
+						<section className="pb-4">
+							<Link
+								to="/growth"
+								className="block rounded-[24px] bg-surface-container-low p-5 text-center text-sm text-text-soft"
+							>
+								还没有身高体重记录，去记一笔 →
+							</Link>
+						</section>
+					)}
+				</main>
+			)}
+
+			<BottomNav />
+		</div>
+	);
+}
+
+function QuickLink({
+	to,
+	icon,
+	label,
+	bg,
+	fg,
+}: {
+	to: string;
+	icon: string;
+	label: string;
+	bg: string;
+	fg: string;
+}) {
+	return (
+		<Link
+			to={to}
+			className="flex flex-col items-center justify-center rounded-[20px] bg-white p-4 shadow-[0_4px_12px_rgba(152,180,166,0.08)]"
+		>
+			<div
+				className={`mb-2 grid h-10 w-10 place-items-center rounded-full ${bg} ${fg}`}
+			>
+				<span className="material-symbols-outlined">{icon}</span>
+			</div>
+			<span className="font-semibold text-[12px] text-on-surface-variant tracking-wide">
+				{label}
+			</span>
+		</Link>
+	);
+}
+
+function StatCard({
+	label,
+	value,
+	unit,
+	delta,
+	isFirst,
+}: {
+	label: string;
+	value: number | null;
+	unit: string;
+	delta: number | null;
+	isFirst: boolean;
+}) {
+	return (
+		<div className="flex flex-col gap-1 rounded-[24px] bg-surface-container-low p-5">
+			<span className="font-semibold text-[12px] text-text-soft tracking-wide">
+				{label}
+			</span>
+			<span className="font-headline-lg font-semibold text-[20px] text-on-surface">
+				{value ?? "—"} <small className="font-normal text-base">{unit}</small>
+			</span>
+			{value !== null &&
+				(isFirst ? (
+					<span className="mt-1 text-text-soft text-xs">首次记录</span>
+				) : delta !== null ? (
+					<span
+						className={`mt-1 text-xs ${delta >= 0 ? "text-sage-deep" : "text-coral-warm"}`}
+					>
+						{delta >= 0 ? "↑" : "↓"} 较上次 {Math.abs(delta)}
+						{unit}
+					</span>
+				) : null)}
+		</div>
+	);
 }

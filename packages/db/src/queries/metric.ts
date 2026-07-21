@@ -106,3 +106,19 @@ export async function deleteMetricById(
 		.returning({ id: growthMetrics.id });
 	return rows[0] ?? null;
 }
+
+/** 某宝宝最近若干条成长指标（measureDate desc），供首页最近值与环比。 */
+export function getRecentMetrics(
+	babyId: string,
+	userId: string,
+	limit: number,
+) {
+	return db
+		.select()
+		.from(growthMetrics)
+		.where(
+			and(eq(growthMetrics.babyId, babyId), eq(growthMetrics.userId, userId)),
+		)
+		.orderBy(desc(growthMetrics.measureDate), desc(growthMetrics.createdAt))
+		.limit(limit);
+}
