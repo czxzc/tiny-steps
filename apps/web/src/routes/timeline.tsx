@@ -1,172 +1,265 @@
-import { Link } from "react-router";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import BottomNav from "@/components/bottom-nav";
+import Loader from "@/components/loader";
+import { useCurrentBaby } from "../lib/current-baby";
+import { trpc } from "../utils/trpc";
 import type { Route } from "./+types/timeline";
 
-export function meta({ }: Route.MetaArgs) {
-  return [
-    { title: "时光轴 - 宝宝记" },
-    { name: "description", content: "宝宝的成长时光轴，记录每一个珍贵瞬间" },
-  ];
+export function meta(_: Route.MetaArgs) {
+	return [
+		{ title: "成长时间轴 - 宝宝记" },
+		{ name: "description", content: "按时间回顾宝宝的成长点滴" },
+	];
+}
+
+type Filter = "all" | "milestone" | "photo" | "video" | "journal";
+const FILTERS: { value: Filter; label: string }[] = [
+	{ value: "all", label: "全部" },
+	{ value: "milestone", label: "重要时刻" },
+	{ value: "photo", label: "照片" },
+	{ value: "video", label: "视频" },
+	{ value: "journal", label: "日记" },
+];
+
+function formatCnDate(d: string | Date) {
+	const dt = new Date(d);
+	return `${String(dt.getUTCMonth() + 1).padStart(2, "0")}月${String(dt.getUTCDate()).padStart(2, "0")}日`;
 }
 
 export default function Timeline() {
-  return (
-    <div className="bg-background text-on-background min-h-screen font-body-md">
-      {/* Top App Bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 bg-surface flex items-center justify-between px-container-padding h-14 w-full">
-        <Link to="/" className="w-10 flex items-center justify-start text-primary active-scale" aria-label="返回">
-          <span className="material-symbols-outlined">arrow_back</span>
-        </Link>
-        <h1 className="font-headline-md text-headline-md-mobile text-primary flex-1 text-center">时光轴</h1>
-        <div className="w-10 flex items-center justify-end">
-          {/* <button className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant active-scale" aria-label="搜索">
-            <span className="material-symbols-outlined text-[20px]">search</span>
-          </button> */}
-        </div>
-      </header>
+	const navigate = useNavigate();
+	const {
+		currentBaby,
+		currentBabyId,
+		isLoading: babyLoading,
+	} = useCurrentBaby();
+	const [filter, setFilter] = useState<Filter>("all");
 
-      <main className="pt-20 pb-28 px-[20px] max-w-lg mx-auto">
-        {/* FAB */}
-        <button
-          className="fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-2xl shadow-[0_8px_24px_rgba(74,100,88,0.3)] flex items-center justify-center z-40 squishy-active"
-          aria-label="添加记录"
-        >
-          <span className="material-symbols-outlined text-[28px]">add</span>
-        </button>
+	const query = useInfiniteQuery(
+		trpc.record.timeline.infiniteQueryOptions(
+			{ babyId: currentBabyId ?? "", filter },
+			{
+				enabled: !!currentBabyId,
+				getNextPageParam: (last) => last.nextCursor ?? undefined,
+			},
+		),
+	);
 
-        <div className="space-y-8 relative">
-          {/* Date: Today */}
-          <div className="flex items-center space-x-3 mb-4">
-            <div className="px-3 py-1 bg-primary-fixed text-on-primary-fixed-variant rounded-full text-[12px] leading-4 font-semibold tracking-[0.05em]">
-              今天
-            </div>
-            <span className="text-text-soft text-[14px] leading-5">2023年10月24日</span>
-          </div>
+	const items = query.data?.pages.flatMap((p) => p.items) ?? [];
 
-          {/* Journal Card with Image */}
-          <div className="timeline-item relative pl-8">
-            <div className="timeline-line" />
-            <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-primary-container flex items-center justify-center z-10">
-              <span className="material-symbols-outlined text-[14px] text-on-primary-container" style={{ fontVariationSettings: "'FILL' 1" }}>
-                auto_awesome
-              </span>
-            </div>
-            <Link
-              to="/record/1"
-              className="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_8px_24px_rgba(152,180,166,0.08)] border border-surface-container/50 space-y-3 block active-scale"
-            >
-              <div className="flex justify-between items-start">
-                <div className="space-y-1">
-                  <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-sage-deep">记录 • 6个月12天</span>
-                  <h3 className="font-headline-md text-on-surface">第一次尝试辅食：胡萝卜泥</h3>
-                </div>
-                <div className="bg-coral-warm text-white px-2 py-0.5 rounded-lg flex items-center space-x-1 animate-pulse">
-                  <span className="material-symbols-outlined text-[12px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                  <span className="font-label-caps text-[10px]">第一次</span>
-                </div>
-              </div>
-              <div className="aspect-video w-full rounded-xl overflow-hidden bg-surface-container">
-                <img
-                  className="w-full h-full object-cover"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4G3KfQ76vDUgHcG3GWWsHHnxdAsOeYaimg9WiOo7lBXHSgvCPRbC-36_XvAeh2NwaasJ9DjsITvVFVURljFNfqdV0mLgtdix1iv0Q01I8_e4fEvPtuEVScvfSnTxX1G3av7jU5DNvUfXKa_S6PwZjOBqXV0oQcj1kgDfKJhzDScv2QyR492_geKwx_Srb8wryxBGbpIe-gcfC4j9mOQekAWBrZdFa0V6u3zt2hT_p83PeuMaQFwJ0"
-                  alt="宝宝第一次吃辅食"
-                />
-              </div>
-              <p className="text-on-surface-variant text-[14px] leading-5 line-clamp-2">
-                宝宝对这种新味道感到非常惊喜，虽然弄得满脸都是，但吃得很开心。今天是一个值得纪念的里程碑！
-              </p>
-            </Link>
-          </div>
+	// 触底加载
+	const sentinelRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const el = sentinelRef.current;
+		if (!el) return;
+		const io = new IntersectionObserver((entries) => {
+			if (
+				entries[0]?.isIntersecting &&
+				query.hasNextPage &&
+				!query.isFetchingNextPage
+			) {
+				query.fetchNextPage();
+			}
+		});
+		io.observe(el);
+		return () => io.disconnect();
+	}, [query.hasNextPage, query.isFetchingNextPage, query.fetchNextPage]);
 
-          {/* Growth Data Card */}
-          <div className="timeline-item relative pl-8">
-            <div className="timeline-line" />
-            <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-butter-glow flex items-center justify-center z-10 border border-tertiary-container/20">
-              <span className="material-symbols-outlined text-[14px] text-tertiary" style={{ fontVariationSettings: "'FILL' 1" }}>monitoring</span>
-            </div>
-            <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_8px_24px_rgba(152,180,166,0.08)] border border-surface-container/50">
-              <div className="flex justify-between items-center mb-3">
-                <div className="flex flex-col">
-                  <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-text-soft">体格发育 • 昨天 10:30</span>
-                  <h3 className="text-[18px] leading-6 font-semibold font-headline-md text-on-surface">身高体重数据</h3>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center">
-                  <span className="material-symbols-outlined text-primary text-[20px]">straighten</span>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-surface-container-low rounded-xl p-3 flex items-center space-x-3 border border-outline-variant/10">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary flex-shrink-0">
-                    <span className="material-symbols-outlined">height</span>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold tracking-[0.05em] text-text-soft uppercase">身高</p>
-                    <p className="text-[20px] leading-7 font-semibold font-headline-md text-on-surface">68.0 <span className="text-xs font-normal">cm</span></p>
-                  </div>
-                </div>
-                <div className="bg-surface-container-low rounded-xl p-3 flex items-center space-x-3 border border-outline-variant/10">
-                  <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-coral-warm flex-shrink-0">
-                    <span className="material-symbols-outlined">weight</span>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold tracking-[0.05em] text-text-soft uppercase">体重</p>
-                    <p className="text-[20px] leading-7 font-semibold font-headline-md text-on-surface">8.1 <span className="text-xs font-normal">kg</span></p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+	if (babyLoading) {
+		return (
+			<Shell>
+				<div className="grid flex-1 place-items-center">
+					<Loader />
+				</div>
+			</Shell>
+		);
+	}
 
-          {/* Date: Last Week */}
-          <div className="flex items-center space-x-3 pt-4 mb-4">
-            <div className="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full text-[12px] leading-4 font-semibold tracking-[0.05em]">
-              上周
-            </div>
-            <span className="text-text-soft text-[14px] leading-5">2023年10月15日</span>
-          </div>
+	if (!currentBaby) {
+		return (
+			<Shell>
+				<div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
+					<div className="mb-4 grid h-20 w-20 place-items-center rounded-full bg-primary-fixed text-primary">
+						<span className="material-symbols-outlined text-4xl">
+							photo_library
+						</span>
+					</div>
+					<h2 className="font-semibold text-lg text-on-surface">
+						还没有宝宝档案
+					</h2>
+					<Link
+						to="/baby/new"
+						className="soft-shadow mt-6 rounded-full bg-primary px-8 py-3 font-semibold text-white"
+					>
+						创建宝宝档案
+					</Link>
+				</div>
+			</Shell>
+		);
+	}
 
-          {/* Vaccine Card */}
-          <div className="timeline-item relative pl-8">
-            <div className="timeline-line" />
-            <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-secondary-fixed flex items-center justify-center z-10">
-              <span className="material-symbols-outlined text-[14px] text-on-secondary-fixed" style={{ fontVariationSettings: "'FILL' 1" }}>vaccines</span>
-            </div>
-            <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_8px_24px_rgba(152,180,166,0.08)] border border-secondary-fixed/30 flex items-start space-x-4">
-              <div className="flex-1 space-y-1">
-                <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-secondary">医疗健康 • 6个月0天</span>
-                <h3 className="font-headline-md text-on-surface">BCG 卡介苗接种</h3>
-                <div className="flex items-center space-x-2 text-text-soft text-[13px] mt-2">
-                  <span className="material-symbols-outlined text-[16px]">location_on</span>
-                  <span>市妇幼保健院 • 2号诊室</span>
-                </div>
-              </div>
-              <div className="bg-secondary-fixed-dim/20 p-3 rounded-2xl flex-shrink-0">
-                <span className="material-symbols-outlined text-secondary text-[32px]">medical_services</span>
-              </div>
-            </div>
-          </div>
+	// 按月龄分组：连续相同 ageMonths 归为一组
+	let lastGroup: number | null = null;
 
-          {/* Simple Journal Card */}
-          <div className="timeline-item relative pl-8 pb-10">
-            <div className="timeline-line" />
-            <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center z-10">
-              <span className="material-symbols-outlined text-[14px] text-on-primary-fixed-variant" style={{ fontVariationSettings: "'FILL' 1" }}>edit_note</span>
-            </div>
-            <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_8px_24px_rgba(152,180,166,0.08)] border border-surface-container/50">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-[12px] leading-4 font-semibold tracking-[0.05em] text-sage-deep">记录 • 5个月28天</span>
-                <span className="text-[12px] text-text-soft">下午 2:15</span>
-              </div>
-              <h3 className="font-headline-md text-on-surface mb-2">午睡后的小情绪</h3>
-              <p className="text-on-surface-variant text-[14px] leading-5">
-                今天睡午觉醒来特别爱撒娇，一定要妈妈抱着才行。小小的手抓着衣角的样子太治愈了。
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
+	return (
+		<Shell>
+			{/* 筛选 tab */}
+			<div className="hide-scrollbar flex gap-2 overflow-x-auto px-5 pt-2 pb-3">
+				{FILTERS.map((f) => (
+					<button
+						key={f.value}
+						type="button"
+						onClick={() => setFilter(f.value)}
+						className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm ${filter === f.value ? "bg-primary text-white" : "bg-surface-container-low text-on-surface-variant"}`}
+					>
+						{f.label}
+					</button>
+				))}
+			</div>
 
-      <BottomNav />
-    </div>
-  );
+			<main className="flex-1 px-5 pb-24">
+				{query.isLoading ? (
+					<div className="grid place-items-center py-16">
+						<Loader />
+					</div>
+				) : items.length === 0 ? (
+					<div className="flex flex-col items-center justify-center py-20 text-center text-text-soft">
+						<span className="material-symbols-outlined mb-2 text-5xl opacity-40">
+							timeline
+						</span>
+						<p className="text-sm">
+							{filter === "all" ? "还没有成长记录" : "没有符合筛选的记录"}
+						</p>
+						{filter === "all" && (
+							<Link
+								to="/record/new"
+								className="mt-4 font-semibold text-primary text-sm"
+							>
+								去记录第一条 →
+							</Link>
+						)}
+					</div>
+				) : (
+					<ol className="relative space-y-4 border-primary-fixed border-l-2 pl-5">
+						{items.map((item) => {
+							const showGroup = item.ageMonths !== lastGroup;
+							lastGroup = item.ageMonths;
+							return (
+								<li key={item.id} className="relative">
+									{showGroup && (
+										<div className="absolute top-0 -left-[27px]">
+											<span className="rounded-full bg-primary px-2 py-0.5 font-semibold text-[10px] text-white">
+												{item.ageMonths}月龄
+											</span>
+										</div>
+									)}
+									<span className="absolute top-9 -left-[26px] h-2.5 w-2.5 rounded-full bg-primary-fixed ring-4 ring-background" />
+									<TimelineCard
+										item={item}
+										onClick={() => navigate(`/record/${item.id}`)}
+									/>
+								</li>
+							);
+						})}
+					</ol>
+				)}
+
+				<div ref={sentinelRef} className="h-8" />
+				{query.isFetchingNextPage && (
+					<div className="grid place-items-center py-4">
+						<Loader />
+					</div>
+				)}
+			</main>
+		</Shell>
+	);
+}
+
+function TimelineCard({
+	item,
+	onClick,
+}: {
+	item: {
+		recordDate: string | Date;
+		age: string;
+		summary: string | null;
+		tags: string[];
+		isMilestone: boolean;
+		milestoneName: string | null;
+		coverUrl: string | null;
+		coverType: "image" | "video" | null;
+		mediaCount: number;
+	};
+	onClick: () => void;
+}) {
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			className={`soft-shadow mt-6 flex w-full gap-3 rounded-2xl bg-surface-container-lowest p-3 text-left ${item.isMilestone ? "border-2 border-coral-warm" : ""}`}
+		>
+			{item.coverUrl && (
+				<div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface-container">
+					<img
+						src={item.coverUrl}
+						alt=""
+						className="h-full w-full object-cover"
+					/>
+					{item.coverType === "video" && (
+						<span className="material-symbols-outlined absolute inset-0 grid place-items-center text-white/90">
+							play_circle
+						</span>
+					)}
+					{item.mediaCount > 1 && (
+						<span className="absolute right-1 bottom-1 rounded-full bg-on-background/60 px-1.5 text-[10px] text-white">
+							{item.mediaCount}
+						</span>
+					)}
+				</div>
+			)}
+			<div className="min-w-0 flex-1">
+				<div className="flex items-center gap-2">
+					<span className="text-sm text-text-soft">
+						{formatCnDate(item.recordDate)}
+					</span>
+					{item.isMilestone && (
+						<span className="inline-flex items-center gap-0.5 text-coral-warm text-xs">
+							<span className="material-symbols-outlined text-[14px]">
+								star
+							</span>
+							{item.milestoneName}
+						</span>
+					)}
+				</div>
+				{item.summary && (
+					<p className="mt-1 line-clamp-2 text-on-surface text-sm">
+						{item.summary}
+					</p>
+				)}
+				{item.tags.length > 0 && (
+					<div className="mt-1.5 flex flex-wrap gap-1">
+						{item.tags.slice(0, 3).map((t) => (
+							<span key={t} className="text-primary text-xs">
+								#{t}
+							</span>
+						))}
+					</div>
+				)}
+			</div>
+		</button>
+	);
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+	return (
+		<div className="flex min-h-dvh flex-col bg-background">
+			<header className="sticky top-0 z-40 flex h-14 items-center justify-center bg-surface px-5">
+				<h1 className="font-semibold text-primary">成长时间轴</h1>
+			</header>
+			{children}
+			<BottomNav />
+		</div>
+	);
 }

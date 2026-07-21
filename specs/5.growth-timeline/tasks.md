@@ -16,15 +16,15 @@
 
 ### 功能 1: 时间轴接口
 
-- [ ] T-001: `record.timeline` 查询 procedure（倒序 + 游标分页 + 归属校验 + 缩略图批量签名） ~30min
-- [ ] T-002: 筛选逻辑切片（all/milestone/photo/video/journal 的查询条件与 join） ~15min
+- [x] T-001: `record.timeline` 查询 procedure（倒序 + 游标分页 + 归属校验 + 缩略图批量签名） ~30min
+- [x] T-002: 筛选逻辑切片（all/milestone/photo/video/journal 的查询条件与 join） ~15min
 
 ### 功能 2: 时间轴页面
 
-- [ ] T-003: 时间轴页（timeline）卡片列表渲染（日期/月龄/缩略图/摘要/标签） ~30min
-- [ ] T-004: 月龄分组渲染（前端按 ageMonths 合并分组头） ~15min
-- [ ] T-005: 重要时刻高亮（coral 边框 + 星标）+ 时间轴连接点样式 ~15min
-- [ ] T-006: 筛选 tab 联动 + useInfiniteQuery 触底加载 + 空状态 ~30min
+- [x] T-003: 时间轴页（timeline）卡片列表渲染（日期/月龄/缩略图/摘要/标签） ~30min
+- [x] T-004: 月龄分组渲染（前端按 ageMonths 合并分组头） ~15min
+- [x] T-005: 重要时刻高亮（coral 边框 + 星标）+ 时间轴连接点样式 ~15min
+- [x] T-006: 筛选 tab 联动 + useInfiniteQuery 触底加载 + 空状态 ~30min
 
 ## 依赖关系
 

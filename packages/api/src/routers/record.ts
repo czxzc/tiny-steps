@@ -2,6 +2,7 @@ import { getBabyById } from "@tiny-steps/db/queries/baby";
 import {
 	getManyMediaByIds,
 	listMediaByRecordId,
+	listMediaByRecordIds,
 	syncRecordMedia,
 } from "@tiny-steps/db/queries/media";
 import {
@@ -9,6 +10,7 @@ import {
 	type GrowthRecord,
 	getRecordById,
 	insertRecord,
+	listTimelineRecords,
 	updateRecordById,
 } from "@tiny-steps/db/queries/record";
 import { TRPCError } from "@trpc/server";
@@ -141,7 +143,84 @@ async function toRecordDTO(record: GrowthRecord, birthday: Date) {
 	return { ...record, age: formatAge(birthday, record.recordDate), media };
 }
 
+const SUMMARY_LEN = 80;
+
 export const recordRouter = router({
+	// 时间轴：倒序 + 游标分页 + 类型筛选 + 每条封面缩略图。
+	timeline: protectedProcedure
+		.input(
+			z.object({
+				babyId: z.uuid(),
+				filter: z
+					.enum(["all", "milestone", "photo", "video", "journal"])
+					.default("all"),
+				cursor: z.object({ recordDate: dateSchema, id: z.uuid() }).nullish(),
+				limit: z.number().int().min(1).max(50).default(20),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			const baby = await requireBaby(input.babyId, ctx.user.id);
+			const cursor = input.cursor
+				? { recordDate: input.cursor.recordDate, id: input.cursor.id }
+				: undefined;
+			const rows = await listTimelineRecords(
+				input.babyId,
+				ctx.user.id,
+				input.filter,
+				input.limit,
+				cursor,
+			);
+			const hasMore = rows.length > input.limit;
+			const page = hasMore ? rows.slice(0, input.limit) : rows;
+			const last = page[page.length - 1];
+			const nextCursor =
+				hasMore && last
+					? {
+							recordDate: last.recordDate.toISOString().slice(0, 10),
+							id: last.id,
+						}
+					: null;
+
+			const mediaRows = await listMediaByRecordIds(
+				page.map((r) => r.id),
+				ctx.user.id,
+			);
+			const firstByRecord = new Map<string, (typeof mediaRows)[number]>();
+			const countByRecord = new Map<string, number>();
+			for (const m of mediaRows) {
+				if (!m.recordId) continue;
+				countByRecord.set(m.recordId, (countByRecord.get(m.recordId) ?? 0) + 1);
+				if (!firstByRecord.has(m.recordId)) firstByRecord.set(m.recordId, m);
+			}
+
+			const items = await Promise.all(
+				page.map(async (r) => {
+					const cover = firstByRecord.get(r.id);
+					return {
+						id: r.id,
+						recordDate: r.recordDate,
+						ageMonths: calcAge(baby.birthday, r.recordDate).ageMonths,
+						age: formatAge(baby.birthday, r.recordDate).months,
+						summary: r.content
+							? r.content.length > SUMMARY_LEN
+								? `${r.content.slice(0, SUMMARY_LEN)}…`
+								: r.content
+							: null,
+						tags: r.tags,
+						isMilestone: r.isMilestone,
+						milestoneName: r.milestoneName,
+						coverType: cover?.type ?? null,
+						// 列表页只签缩略图，绝不回退原图/原视频，避免列表泄露完整媒体
+						coverUrl: cover?.thumbnailKey
+							? await getAccessUrl(cover.thumbnailKey)
+							: null,
+						mediaCount: countByRecord.get(r.id) ?? 0,
+					};
+				}),
+			);
+			return { items, nextCursor };
+		}),
+
 	get: protectedProcedure
 		.input(z.object({ id: z.uuid() }))
 		.query(async ({ ctx, input }) => {

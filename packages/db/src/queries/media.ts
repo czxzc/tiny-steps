@@ -126,3 +126,22 @@ export async function syncRecordMedia(
 			);
 	}
 }
+
+/** 批量取多个记录的已确认媒体（按创建时间升序，供时间轴取封面/计数）。 */
+export function listMediaByRecordIds(
+	recordIds: string[],
+	userId: string,
+): Promise<Media[]> {
+	if (recordIds.length === 0) return Promise.resolve([]);
+	return db
+		.select()
+		.from(media)
+		.where(
+			and(
+				inArray(media.recordId, recordIds),
+				eq(media.userId, userId),
+				eq(media.status, "confirmed"),
+			),
+		)
+		.orderBy(media.createdAt);
+}

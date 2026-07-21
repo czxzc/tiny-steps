@@ -20,3 +20,5 @@ date: 2026-07-21
 **已知待办（非阻断）**：record 写入与 media sync 未包事务（部分失败可重编辑恢复）；孤儿媒体（上传未发布）清理待调度器（见 [[media-upload-conventions]]）。
 
 **复用方式**：feature 5 用 `listRecordsByBaby` 出列表 → 按 `age.months`/`recordDate` 分组、`isMilestone` 高亮、`media[0].thumbnailUrl` 做封面。feature 8 首页取最近 N 条。
+
+**feature 5 已实现**：`record.timeline({babyId, filter, cursor?, limit})` —— 倒序 (recordDate desc, id desc) 游标分页 + filter(all/milestone/photo/video/journal)，每条附 `coverUrl`(**仅缩略图**)/summary/ageMonths/tags/isMilestone/mediaCount，返回 `{items, nextCursor}`。前端 `routes/timeline.tsx` 用 `useInfiniteQuery` + IntersectionObserver 触底加载 + 前端按 ageMonths 分组。**feature 8 首页**可直接调 `record.timeline({babyId, limit:3})` 取最近 3 条动态。查询 `listTimelineRecords` 在 `queries/record.ts`。
