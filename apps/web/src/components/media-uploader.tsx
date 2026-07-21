@@ -18,6 +18,8 @@ type UploadItem = {
 
 type MediaUploaderProps = {
 	onChange?: (mediaIds: string[]) => void;
+	/** 是否有上传进行中——供表单在上传未完成时禁用提交。 */
+	onUploadingChange?: (uploading: boolean) => void;
 	maxImages?: number;
 	maxVideos?: number;
 };
@@ -46,6 +48,7 @@ function putWithProgress(
 
 export default function MediaUploader({
 	onChange,
+	onUploadingChange,
 	maxImages = 9,
 	maxVideos = 3,
 }: MediaUploaderProps) {
@@ -63,6 +66,11 @@ export default function MediaUploader({
 		},
 		[],
 	);
+
+	// 有上传进行中时通知外部（供表单禁用提交）
+	useEffect(() => {
+		onUploadingChange?.(items.some((i) => i.status === "uploading"));
+	}, [items, onUploadingChange]);
 
 	const emit = (next: UploadItem[]) => {
 		onChange?.(

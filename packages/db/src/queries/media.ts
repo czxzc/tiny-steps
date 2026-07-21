@@ -1,4 +1,4 @@
-import { and, eq, inArray, lt } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 
 import { db } from "../index";
 import { media } from "../schema/media";
@@ -70,4 +70,59 @@ export function listStalePendingMedia(before: Date): Promise<Media[]> {
 export async function deleteMediaByIds(ids: string[]): Promise<void> {
 	if (ids.length === 0) return;
 	await db.delete(media).where(inArray(media.id, ids));
+}
+
+/** 记录关联的已确认媒体（供成长记录详情展示）。 */
+export function listMediaByRecordId(
+	recordId: string,
+	userId: string,
+): Promise<Media[]> {
+	return db
+		.select()
+		.from(media)
+		.where(
+			and(
+				eq(media.recordId, recordId),
+				eq(media.userId, userId),
+				eq(media.status, "confirmed"),
+			),
+		);
+}
+
+/**
+ * 同步记录的媒体关联：把 mediaIds 关联到 recordId，解绑该记录上不在列表里的媒体。
+ * 仅操作当前用户、confirmed 的媒体，防越权关联他人对象。
+ */
+export async function syncRecordMedia(
+	recordId: string,
+	userId: string,
+	mediaIds: string[],
+): Promise<void> {
+	const current = await db
+		.select({ id: media.id })
+		.from(media)
+		.where(and(eq(media.recordId, recordId), eq(media.userId, userId)));
+	const toDetach = current
+		.map((m) => m.id)
+		.filter((id) => !mediaIds.includes(id));
+	if (toDetach.length > 0) {
+		await db
+			.update(media)
+			.set({ recordId: null })
+			.where(and(inArray(media.id, toDetach), eq(media.userId, userId)));
+	}
+	if (mediaIds.length > 0) {
+		await db
+			.update(media)
+			.set({ recordId })
+			.where(
+				and(
+					inArray(media.id, mediaIds),
+					eq(media.userId, userId),
+					eq(media.status, "confirmed"),
+					// 只挂未关联或本就属于该记录的媒体，防止把媒体从别的记录「偷」过来
+					or(isNull(media.recordId), eq(media.recordId, recordId)),
+				),
+			);
+	}
 }
