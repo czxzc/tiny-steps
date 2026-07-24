@@ -7,11 +7,13 @@ import {
 	listBabies,
 	updateBabyById,
 } from "@tiny-steps/db/queries/baby";
+import { getMediaById } from "@tiny-steps/db/queries/media";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { protectedProcedure, router } from "../index";
 import { formatAge } from "../lib/age";
+import { getAccessUrl } from "../lib/storage";
 
 const genderSchema = z.enum(["male", "female", "other"]);
 
@@ -45,8 +47,8 @@ const todaySchema = z
 		return !Number.isNaN(dt.getTime()) && s === dt.toISOString().slice(0, 10);
 	}, "无效日期");
 
-// 注意：avatarStorageKey 不在客户端可写字段内——头像 key 由 feature 3 的上传流程在服务端
-// 按当前用户归属生成，避免用户把他人对象 key 写入自己档案造成越权读取（IDOR）。
+// 注意：客户端只传 avatarMediaId（不直接传 storageKey）——服务端校验该 media 归属当前用户
+// 后取其 storageKey 写库，避免用户把他人对象 key 写入自己档案造成越权读取（IDOR）。
 const babyFields = z.object({
 	name: z.string().trim().min(1, "请输入昵称").max(20, "昵称最多 20 个字符"),
 	gender: genderSchema,
@@ -62,6 +64,7 @@ const babyFields = z.object({
 		.min(0.5, "体重需在 0.5-20kg")
 		.max(20, "体重需在 0.5-20kg")
 		.nullish(),
+	avatarMediaId: z.uuid().nullish(),
 });
 
 const createInput = babyFields.extend({ today: todaySchema.optional() });
@@ -105,14 +108,29 @@ function resolveAt(today?: string): Date {
 	return today ? new Date(`${today}T00:00:00Z`) : new Date();
 }
 
-/** DB 行 → 前端 DTO：附派生月龄（按 at 计算）、numeric 字段转 number。头像 URL 待 feature 3 于 T-005 补签。 */
-function toBabyDTO(baby: Baby, at: Date = new Date()) {
+/** DB 行 → 前端 DTO：附派生月龄（按 at 计算）、numeric 转 number、头像预签名 URL。 */
+async function toBabyDTO(baby: Baby, at: Date = new Date()) {
 	return {
 		...baby,
 		birthHeight: baby.birthHeight === null ? null : Number(baby.birthHeight),
 		birthWeight: baby.birthWeight === null ? null : Number(baby.birthWeight),
+		avatarUrl: baby.avatarStorageKey
+			? await getAccessUrl(baby.avatarStorageKey)
+			: null,
 		age: formatAge(baby.birthday, at),
 	};
+}
+
+/** 校验 avatarMediaId 归属当前用户且为已确认图片，返回其 storageKey（防前端直接写他人 key，IDOR）。 */
+async function resolveAvatarStorageKey(
+	mediaId: string,
+	userId: string,
+): Promise<string> {
+	const media = await getMediaById(mediaId, userId);
+	if (media?.status !== "confirmed" || media.type !== "image") {
+		throw new TRPCError({ code: "BAD_REQUEST", message: "无效的头像图片" });
+	}
+	return media.storageKey;
 }
 
 export const babyRouter = router({
@@ -121,7 +139,7 @@ export const babyRouter = router({
 		.query(async ({ ctx, input }) => {
 			const at = resolveAt(input?.today);
 			const rows = await listBabies(ctx.user.id);
-			return rows.map((b) => toBabyDTO(b, at));
+			return Promise.all(rows.map((b) => toBabyDTO(b, at)));
 		}),
 
 	get: protectedProcedure
@@ -138,12 +156,16 @@ export const babyRouter = router({
 		.input(createInput)
 		.mutation(async ({ ctx, input }) => {
 			assertBirthdayNotFuture(input.birthday, input.today);
+			const avatarStorageKey = input.avatarMediaId
+				? await resolveAvatarStorageKey(input.avatarMediaId, ctx.user.id)
+				: null;
 			const baby = await insertBaby({
 				userId: ctx.user.id,
 				name: input.name,
 				gender: input.gender,
 				birthday: input.birthday,
 				birthTime: input.birthTime ?? null,
+				avatarStorageKey,
 				birthHeight:
 					input.birthHeight == null ? null : String(input.birthHeight),
 				birthWeight:
@@ -155,12 +177,31 @@ export const babyRouter = router({
 	update: protectedProcedure
 		.input(updateInput)
 		.mutation(async ({ ctx, input }) => {
-			const { id, today, birthHeight, birthWeight, birthTime, ...rest } = input;
+			const {
+				id,
+				today,
+				birthHeight,
+				birthWeight,
+				birthTime,
+				avatarMediaId,
+				...rest
+			} = input;
 			if (rest.birthday) {
 				assertBirthdayNotFuture(rest.birthday, today);
 			}
+			// avatarMediaId：undefined=不改；null=清空；uuid=校验归属后写入其 storageKey
+			let avatarPatch: { avatarStorageKey?: string | null } = {};
+			if (avatarMediaId !== undefined) {
+				avatarPatch = {
+					avatarStorageKey:
+						avatarMediaId === null
+							? null
+							: await resolveAvatarStorageKey(avatarMediaId, ctx.user.id),
+				};
+			}
 			const baby = await updateBabyById(id, ctx.user.id, {
 				...rest,
+				...avatarPatch,
 				...(birthTime !== undefined ? { birthTime: birthTime ?? null } : {}),
 				...(birthHeight !== undefined
 					? { birthHeight: birthHeight == null ? null : String(birthHeight) }

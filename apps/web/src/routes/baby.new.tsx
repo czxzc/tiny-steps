@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
+import MediaUploader from "@/components/media-uploader";
 import { useCurrentBaby } from "../lib/current-baby";
 import { queryClient, trpc } from "../utils/trpc";
 import type { Route } from "./+types/baby.new";
@@ -76,6 +77,10 @@ export default function BabyNew() {
 	const [birthTime, setBirthTime] = useState("");
 	const [birthHeight, setBirthHeight] = useState("");
 	const [birthWeight, setBirthWeight] = useState("");
+	const [avatarMediaId, setAvatarMediaId] = useState<string | undefined>(
+		undefined,
+	);
+	const [avatarUploading, setAvatarUploading] = useState(false);
 	const [errors, setErrors] = useState<FieldErrors>({});
 
 	// 编辑模式：数据到达后回填。只按 editId 回填一次，避免 refetch（窗口聚焦/失效重取）
@@ -135,6 +140,10 @@ export default function BabyNew() {
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
 		if (submitting) return;
+		if (avatarUploading) {
+			toast.error("请等待头像上传完成");
+			return;
+		}
 		const parsed = formSchema.safeParse({
 			name,
 			gender,
@@ -161,6 +170,7 @@ export default function BabyNew() {
 			gender: d.gender,
 			birthday: d.birthday,
 			today: todayISO(),
+			avatarMediaId,
 			birthTime: d.birthTime ?? null,
 			birthHeight:
 				d.birthHeight === "" || d.birthHeight === undefined
@@ -208,13 +218,24 @@ export default function BabyNew() {
 					记录成长的每一刻，从这里开始
 				</p>
 
-				{/* 头像占位（media-upload/feature 3 就绪后接入上传） */}
-				<div className="mb-8 flex justify-center">
-					<div className="soft-shadow grid h-28 w-28 place-items-center rounded-full border-4 border-white bg-surface-container-high text-sage-deep">
-						<span className="material-symbols-outlined scale-125">
-							photo_camera
-						</span>
+				{/* 头像上传（选填）：仅传 avatarMediaId，服务端校验归属后写库 */}
+				<div className="mb-8 flex flex-col items-center gap-3">
+					{isEdit && existing?.avatarUrl && avatarMediaId === undefined && (
+						<img
+							src={existing.avatarUrl}
+							alt="当前头像"
+							className="soft-shadow h-24 w-24 rounded-full border-4 border-white object-cover"
+						/>
+					)}
+					<div className="w-full max-w-[240px]">
+						<MediaUploader
+							maxImages={1}
+							maxVideos={0}
+							onChange={(ids) => setAvatarMediaId(ids[0])}
+							onUploadingChange={setAvatarUploading}
+						/>
 					</div>
+					<span className="text-text-soft text-xs">上传宝宝头像（选填）</span>
 				</div>
 
 				<div className="space-y-6">
@@ -362,10 +383,16 @@ export default function BabyNew() {
 				<div className="fixed inset-x-0 bottom-0 mx-auto w-full max-w-md bg-background/80 p-5 backdrop-blur-md">
 					<button
 						type="submit"
-						disabled={submitting}
+						disabled={submitting || avatarUploading}
 						className="soft-shadow flex h-14 w-full items-center justify-center rounded-full bg-primary font-semibold text-[18px] text-white disabled:opacity-60"
 					>
-						{submitting ? "保存中…" : isEdit ? "保存修改" : "完成创建"}
+						{submitting
+							? "保存中…"
+							: avatarUploading
+								? "头像上传中…"
+								: isEdit
+									? "保存修改"
+									: "完成创建"}
 					</button>
 				</div>
 			</form>

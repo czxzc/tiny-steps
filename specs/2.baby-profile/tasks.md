@@ -26,7 +26,7 @@
 ### 功能 3: 档案页面
 
 - [x] T-004: 创建/编辑宝宝页（baby.new）表单联动与 zod 校验 ~30min
-- [ ] T-005: 头像上传联动（选择器 + 预览，写入 `avatarStorageKey`）+ 让 `baby.get/list` 复用 storage 附加派生 `avatarUrl` ~15min
+- [x] T-005: 头像上传联动（选择器 + 预览，写入 `avatarStorageKey`）+ 让 `baby.get/list` 复用 storage 附加派生 `avatarUrl` ~15min
 - [x] T-006: 当前宝宝 store（localStorage + context）+ 多宝宝切换 UI ~30min
 - [x] T-007: 编辑档案入口 + 删除二次确认 + 验证改生日后月龄展示同步 ~30min
 
