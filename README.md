@@ -46,7 +46,16 @@ pnpm install
 
 # 2. 配置环境变量
 #    apps/server/.env（必填）：
+#      DATABASE_AUTH_MODE=url
 #      DATABASE_URL=postgresql://user:pass@localhost:5432/postgres
+#      # Aurora PostgreSQL IAM 方式可改为：
+#      # DATABASE_AUTH_MODE=iam
+#      # DATABASE_AWS_REGION=ap-northeast-1
+#      # DATABASE_HOST=<your-cluster-endpoint>
+#      # DATABASE_PORT=5432
+#      # DATABASE_NAME=postgres
+#      # DATABASE_USER=postgres
+#      # DATABASE_SSL_ROOT_CERT_PATH=/absolute/path/to/global-bundle.pem
 #      CORS_ORIGIN=http://localhost:5173
 #      BETTER_AUTH_SECRET=<至少 32 位随机串>
 #      BETTER_AUTH_URL=http://localhost:3000
@@ -62,6 +71,8 @@ pnpm run db:migrate      # 或 db:push 快速同步
 pnpm run dev
 ```
 
+> Aurora PostgreSQL 如果启用 IAM 数据库认证，应用会在连接时动态生成短期 token；本地证书校验有问题时，先从 RDS 下载 `global-bundle.pem` 并设置 `DATABASE_SSL_ROOT_CERT_PATH`。
+>
 > S3 桶需配置 CORS 允许 web 源（如 http://localhost:5173）的 GET/PUT/POST/HEAD，否则浏览器直传会被拦截。
 
 ## 常用命令
